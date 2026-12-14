@@ -86,7 +86,75 @@ function renderTemplates(){document.getElementById('templateList').innerHTML=db.
 function activate(i){db.active=i;save()}function removeTemplate(i){db.templates.splice(i,1);if(db.active===i)db.active=-1;else if(db.active>i)db.active--;save()}
 function saveApiNotes(){db.api={endpoint:document.getElementById('apiEndpoint').value,notes:document.getElementById('apiNotes').value};save();alert('Đã lưu ghi chú trên thiết bị này')}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function init(){document.getElementById('apiEndpoint').value=db.api.endpoint||'';document.getElementById('apiNotes').value=db.api.notes||'';refreshBoard();renderTeams();renderResults();renderTemplates();fillTeams()}
 init();
+
+function downloadBXH() {
+    const table = document.querySelector("#board table");
+
+    if (!table) {
+        alert("Không tìm thấy bảng xếp hạng!");
+        return;
+    }
+
+    const rows = [...table.querySelectorAll("tr")];
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const width = 1100;
+    const rowHeight = 65;
+    const height = 180 + rows.length * rowHeight;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    const gradient = ctx.createLinearGradient(0, 0, width, height);
+    gradient.addColorStop(0, "#101827");
+    gradient.addColorStop(1, "#263b59");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 48px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("CUSTOM VT", width / 2, 65);
+
+    ctx.font = "bold 28px Arial";
+    ctx.fillStyle = "#facc15";
+    ctx.fillText("BẢNG XẾP HẠNG FREE FIRE", width / 2, 115);
+
+    const columns = rows.map(row =>
+        [...row.querySelectorAll("th, td")].map(cell =>
+            cell.innerText.trim()
+        )
+    );
+
+    const colCount = Math.max(...columns.map(row => row.length));
+    const colWidth = (width - 60) / colCount;
+
+    columns.forEach((row, rowIndex) => {
+        const y = 155 + rowIndex * rowHeight;
+
+        ctx.fillStyle = rowIndex === 0 ? "#e5a900" : "#1e293b";
+        ctx.fillRect(30, y, width - 60, rowHeight - 5);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = rowIndex === 0 ? "bold 22px Arial" : "20px Arial";
+        ctx.textAlign = "center";
+
+        row.forEach((cell, colIndex) => {
+            ctx.fillText(
+                cell,
+                30 + colIndex * colWidth + colWidth / 2,
+                y + 37,
+                colWidth - 10
+            );
+        });
+    });
+
+    const link = document.createElement("a");
+    link.download = "CUSTOMVT_BXH.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+}
 </script>
 </body></html>
