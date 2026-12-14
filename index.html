@@ -1,162 +1,852 @@
-<!doctype html>  <html lang="vi">  
-<head>  
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">  
-<title>SCRIM TP | Bảng xếp hạng</title>  
-<style>  
-:root{--bg:#080b12;--panel:#111827;--line:#263247;--txt:#f4f6fb;--muted:#9aa8bd;--red:#ef4444;--gold:#f5c451}  
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172238,#080b12 55%);color:var(--txt);font:15px system-ui,Arial;min-height:100vh}  
-header{padding:22px 16px;text-align:center;border-bottom:1px solid var(--line);background:#080b12cc}  
-h1{margin:0;font-size:clamp(26px,6vw,42px);letter-spacing:3px}header p{margin:6px;color:var(--muted)}  
-main{max-width:1100px;margin:auto;padding:16px}.panel{background:#111827ed;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 10px 35px #0005}  
-h2{font-size:19px;margin:0 0 12px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}  
-input,select,button,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#0b1220;color:var(--txt);width:100%}  
-button{background:var(--red);border:0;font-weight:700;cursor:pointer}button.secondary{background:#263247}button:disabled{opacity:.5}  
-.small{font-size:12px;color:var(--muted)}.status{padding:10px;border-radius:10px;background:#1c293b;color:#dbeafe;margin:8px 0}  
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{width:auto;flex:1}.hidden{display:none!important}  
-table{width:100%;border-collapse:collapse;min-width:540px}th,td{padding:11px 8px;text-align:center;border-bottom:1px solid var(--line)}th{color:var(--gold);font-size:12px;text-transform:uppercase}  
-.tablewrap{overflow:auto}.rank{font-weight:800;color:var(--gold)}.team{font-weight:700;text-align:left}  
-.bg-preview{height:110px;border:1px dashed #64748b;border-radius:12px;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;color:white;text-shadow:0 2px 5px black;margin:8px 0}  
-.template{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border-bottom:1px solid var(--line)}  
-footer{text-align:center;color:var(--muted);padding:25px}.pill{display:inline-block;border:1px solid var(--line);padding:4px 9px;border-radius:99px;color:var(--muted);font-size:12px}  
-</style>  
-</head>  
-<body>  
-<header><h1>SCRIM TP</h1><p>FREE FIRE TOURNAMENT • TEAM LEADERBOARD</p><span class="pill" id="connection">Chế độ bản mẫu – chưa kết nối dữ liệu trực tuyến</span></header>  
-<main>  
-<section class="panel">  
- <div class="row" style="align-items:center"><div><h2>🏆 BẢNG XẾP HẠNG ĐỘI</h2><div class="small">Kill: 1 điểm • Điểm thứ hạng do Admin thiết lập</div></div><div style="max-width:190px"><button class="secondary" onclick="refreshBoard()">Làm mới BXH</button>  
-<button onclick="downloadBXH()">⬇ TẢI BXH PNG</button></div></div>  
- <div class="bg-preview" id="boardBg">SCRIM TP • LEADERBOARD</div>  
- <div class="tablewrap"><table><thead><tr><th>Hạng</th><th style="text-align:left">Đội</th><th>Trận</th><th>Kill</th><th>Điểm hạng</th><th>Tổng</th></tr></thead><tbody id="board"></tbody></table></div>  
- <p class="small" id="empty">Chưa có đội hoặc kết quả. Admin có thể thêm dữ liệu ở phần Quản trị.</p>  
-</section>  
-<section class="panel">  
- <h2>🔐 KHU VỰC QUẢN TRỊ</h2>  
- <div class="status">Bản file này chạy thử trên thiết bị. Để nhiều người cùng xem dữ liệu, cần cấu hình Firebase theo README_SETUP.txt. Tính năng tự gọi API Garena đang chờ tài liệu/API chính thức được cấp.</div>  
- <div class="tabs"><button class="secondary" onclick="tab('teams')">Đội & UID</button><button class="secondary" onclick="tab('results')">Kết quả trận</button><button class="secondary" onclick="tab('templates')">Mẫu BXH</button><button class="secondary" onclick="tab('api')">Kết nối API</button></div>  
- <div id="teams" class="tab panel">  
-  <h2>Thêm đội và tuyển thủ</h2>  
-  <div class="row"><input id="teamName" placeholder="Tên đội"><input id="teamLogo" placeholder="URL logo (không bắt buộc)"></div>  
-  <textarea id="uids" rows="3" placeholder="Nhập UID từng tuyển thủ, mỗi UID một dòng"></textarea>  
-  <button onclick="addTeam()">Thêm đội</button><div id="teamList"></div>  
- </div>  
- <div id="results" class="tab panel hidden">  
-  <h2>Nhập kết quả trận (chỉ dùng khi nguồn Garena chưa có API tích hợp)</h2>  
-  <div class="row"><input id="matchName" placeholder="Tên trận, ví dụ B1 - Game 1"><input id="matchDate" type="datetime-local"></div>  
-  <div class="row"><select id="resultTeam"></select><input id="kills" type="number" min="0" placeholder="Tổng Kill đội"><input id="placePts" type="number" min="0" placeholder="Điểm thứ hạng"></div>  
-  <button onclick="addResult()">Lưu kết quả và tính điểm</button>  
-  <p class="small">Có thể nhập kết quả đội sau khi đối chiếu với công cụ Garena. 1 Kill = 1 điểm.</p>  
-  <div id="resultList"></div>  
- </div>  
- <div id="templates" class="tab panel hidden">  
-  <h2>Kho mẫu ảnh nền BXH</h2>  
-  <input id="templateName" placeholder="Tên mẫu BXH">  
-  <input id="templateFile" type="file" accept="image/*">  
-  <button onclick="addTemplate()">Thêm mẫu vào thiết bị</button>  
-  <p class="small">Bản thử lưu ảnh trong trình duyệt hiện tại. Khi đưa lên mạng cần Firebase Storage để mọi người cùng thấy.</p>  
-  <div id="templateList"></div>  
- </div>  
- <div id="api" class="tab panel hidden">  
-  <h2>Tích hợp API Garena</h2>  
-  <div class="status">Trạng thái: Chưa có thông tin endpoint/API key chính thức. Trang tính điểm của Garena hiện là công cụ web để tìm trận Custom theo UID và khoảng thời gian; tài liệu công khai không đưa ra API cho website bên ngoài gọi trực tiếp.</div>  
-  <input id="apiEndpoint" placeholder="Endpoint chính thức (chỉ điền khi Garena cấp tài liệu)">  
-  <textarea id="apiNotes" rows="3" placeholder="Ghi chú tài liệu, tên trường dữ liệu..."></textarea>  
-  <button class="secondary" onclick="saveApiNotes()">Lưu ghi chú API trên thiết bị</button>  
-  <p class="small">Không nhập mật khẩu Garena, cookie đăng nhập hoặc token cá nhân vào đây. Khi có API chính thức, cần kết nối qua máy chủ trung gian để bảo vệ khóa API.</p>  
-  <p><a href="https://congdong.ff.garena.vn/tinh-diem" target="_blank" style="color:#93c5fd">Mở công cụ tính điểm Garena</a></p>  
- </div>  
-</section>  
-</main><footer>SCRIM TP • Bản khởi tạo thử nghiệm</footer>  
-<script>  
-const KEY='scrimtp_v1';  
-let db=JSON.parse(localStorage.getItem(KEY)||'{"teams":[],"results":[],"templates":[],"active":-1,"api":{}}');  
-function save(){localStorage.setItem(KEY,JSON.stringify(db));refreshBoard();renderTeams();renderResults();renderTemplates();fillTeams()}  
-function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}  
-function addTeam(){let name=document.getElementById('teamName').value.trim(),uids=document.getElementById('uids').value.split(/\n|,/).map(x=>x.trim()).filter(Boolean),logo=document.getElementById('teamLogo').value.trim();if(!name){alert('Nhập tên đội');return}if(db.teams.some(t=>t.name.toLowerCase()===name.toLowerCase())){alert('Tên đội đã tồn tại');return}db.teams.push({id:Date.now(),name,uids,logo});document.getElementById('teamName').value='';document.getElementById('uids').value='';save()}  
-function addResult(){let teamId=Number(document.getElementById('resultTeam').value),team=db.teams.find(t=>t.id===teamId),match=document.getElementById('matchName').value.trim(),date=document.getElementById('matchDate').value,kills=Number(document.getElementById('kills').value),pts=Number(document.getElementById('placePts').value);if(!team||!match||kills<0||pts<0){alert('Kiểm tra tên trận, đội, Kill và điểm hạng');return}db.results.push({id:Date.now(),teamId,team:team.name,match,date,kills,pts});save();document.getElementById('matchName').value='';document.getElementById('kills').value='';document.getElementById('placePts').value=''}  
-function totals(){return db.teams.map(t=>{let r=db.results.filter(x=>x.teamId===t.id);return {...t,matches:new Set(r.map(x=>x.match)).size,kills:r.reduce((a,x)=>a+x.kills,0),place:r.reduce((a,x)=>a+x.pts,0),total:r.reduce((a,x)=>a+x.kills+x.pts,0)}}).sort((a,b)=>b.total-a.total||b.kills-a.kills)}  
-function refreshBoard(){let a=totals();document.getElementById('board').innerHTML=a.map((t,i)=>`<tr><td class="rank">${i+1}</td><td class="team">${esc(t.name)}</td><td>${t.matches}</td><td>${t.kills}</td><td>${t.place}</td><td><b>${t.total}</b></td></tr>`).join('');document.getElementById('empty').style.display=a.length?'none':'block';let active=db.templates[db.active];document.getElementById('boardBg').style.backgroundImage=active?`linear-gradient(#0006,#0006),url("${active.data}")`:'';document.getElementById('boardBg').textContent=active?active.name:'SCRIM TP • LEADERBOARD'}  
-function renderTeams(){document.getElementById('teamList').innerHTML=db.teams.map(t=>`<div class="template"><span><b>${esc(t.name)}</b><br><small>${t.uids.length} UID: ${esc(t.uids.join(', '))}</small></span><button class="secondary" style="max-width:80px" onclick="delTeam(${t.id})">Xóa</button></div>`).join('')}  
-function delTeam(id){if(confirm('Xóa đội này và kết quả liên quan?')){db.teams=db.teams.filter(t=>t.id!==id);db.results=db.results.filter(r=>r.teamId!==id);save()}}  
-function fillTeams(){document.getElementById('resultTeam').innerHTML=db.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}  
-function renderResults(){document.getElementById('resultList').innerHTML=db.results.slice().reverse().map(r=>`<div class="template"><span>${esc(r.match)} • ${esc(r.team)}<br><small>${r.kills} Kill + ${r.pts} điểm hạng = ${r.kills+r.pts} điểm</small></span><button class="secondary" style="max-width:80px" onclick="delResult(${r.id})">Xóa</button></div>`).join('')}  
-function delResult(id){db.results=db.results.filter(r=>r.id!==id);save()}  
-function addTemplate(){let f=document.getElementById('templateFile').files[0],name=document.getElementById('templateName').value.trim()||'Mẫu BXH';if(!f){alert('Chọn ảnh trước');return}let reader=new FileReader();reader.onload=()=>{db.templates.push({name,data:reader.result});db.active=db.templates.length-1;save()};reader.readAsDataURL(f)}  
-function renderTemplates(){document.getElementById('templateList').innerHTML=db.templates.map((t,i)=>`<div class="template"><span>${esc(t.name)} ${db.active===i?'(Đang dùng)':''}</span><span><button class="secondary" style="max-width:95px" onclick="activate(${i})">Chọn</button> <button class="secondary" style="max-width:65px" onclick="removeTemplate(${i})">Xóa</button></span></div>`).join('')}  
-function activate(i){db.active=i;save()}function removeTemplate(i){db.templates.splice(i,1);if(db.active===i)db.active=-1;else if(db.active>i)db.active--;save()}  
-function saveApiNotes(){db.api={endpoint:document.getElementById('apiEndpoint').value,notes:document.getElementById('apiNotes').value};save();alert('Đã lưu ghi chú trên thiết bị này')}  
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}  
-function init(){document.getElementById('apiEndpoint').value=db.api.endpoint||'';document.getElementById('apiNotes').value=db.api.notes||'';refreshBoard();renderTeams();renderResults();renderTemplates();fillTeams()}  
-init();  function downloadBXH() {
-const tbody = document.getElementById("board");
-const table = tbody.closest("table");
 
-if (!tbody || !table) {  
-    alert("Không tìm thấy bảng BXH!");  
-    return;  
-}  
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCRIM TP | Free Fire</title>
 
-const rows = [...table.querySelectorAll("tr")];  
-const canvas = document.createElement("canvas");  
-const ctx = canvas.getContext("2d");  
+<style>
+:root{
+--bg:#080b12;
+--panel:#111827;
+--line:#29364b;
+--text:#f4f6fb;
+--gold:#f5c451;
+--red:#e63946;
+--muted:#9aa8bd;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(circle at top,#1a2b46,#080b12 65%);
+color:var(--text);
+font:15px Arial,sans-serif;
+min-height:100vh;
+}
+header{
+text-align:center;
+padding:24px 12px;
+background:#080b12dd;
+border-bottom:1px solid var(--line);
+}
+header h1{
+margin:0;
+font-size:36px;
+letter-spacing:4px;
+color:var(--gold);
+}
+header p{color:var(--muted);margin:8px}
+main{max-width:1100px;margin:auto;padding:12px}
+.panel{
+background:#111827ee;
+border:1px solid var(--line);
+border-radius:14px;
+padding:15px;
+margin:13px 0;
+}
+h2{font-size:19px;margin:0 0 13px}
+h3{font-size:16px}
+input,select,textarea,button{
+width:100%;
+padding:12px;
+border-radius:9px;
+border:1px solid var(--line);
+background:#0b1220;
+color:white;
+font:inherit;
+margin:4px 0;
+}
+button{
+background:var(--red);
+border:0;
+font-weight:bold;
+cursor:pointer;
+}
+button.secondary{background:#29364b}
+button.gold{background:#b88928;color:#111}
+button.danger{background:#8b2530}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:100px}
+.hidden{display:none!important}
+.small{font-size:12px;color:var(--muted)}
+.status{
+background:#1c293b;
+padding:12px;
+border-radius:9px;
+margin:10px 0;
+color:#dbeafe;
+}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{
+padding:12px 8px;
+text-align:center;
+border-bottom:1px solid var(--line);
+}
+th{color:var(--gold);font-size:12px}
+td.team{text-align:left;font-weight:bold}
+.rank{color:var(--gold);font-weight:bold}
+.bg-preview{
+height:140px;
+border:1px dashed #64748b;
+border-radius:12px;
+background-size:cover;
+background-position:center;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:25px;
+font-weight:bold;
+text-shadow:0 2px 8px black;
+margin:12px 0;
+}
+.item{
+padding:11px;
+border-bottom:1px solid var(--line);
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:8px;
+}
+.item span{overflow-wrap:anywhere}
+.item button{width:auto;min-width:65px}
+footer{text-align:center;color:var(--muted);padding:25px}
+</style>
+</head>
 
-const width = 1100;  
-const rowHeight = 65;  
-canvas.width = width;  
-canvas.height = 180 + rows.length * rowHeight;  
+<body>
 
-const gradient = ctx.createLinearGradient(0, 0, width, canvas.height);  
-gradient.addColorStop(0, "#101827");  
-gradient.addColorStop(1, "#263b59");  
+<header>
+<h1>SCRIM TP</h1>
+<p>FREE FIRE • ESPORTS TOURNAMENT</p>
+<div class="small">TEAM LEADERBOARD SYSTEM</div>
+</header>
 
-ctx.fillStyle = gradient;  
-ctx.fillRect(0, 0, width, canvas.height);  
+<main>
 
-ctx.textAlign = "center";  
-ctx.fillStyle = "#ffffff";  
-ctx.font = "bold 48px Arial";  
-ctx.fillText("SCRIM TP", width / 2, 65);  
+<section class="panel">
+<h2>🏆 BẢNG XẾP HẠNG</h2>
 
-ctx.fillStyle = "#facc15";  
-ctx.font = "bold 28px Arial";  
-ctx.fillText("BẢNG XẾP HẠNG FREE FIRE", width / 2, 115);  
+<div class="row">
+<select id="boardSelect" onchange="switchBoard()"></select>
+<button onclick="downloadBXH('png')">TẢI PNG</button>
+<button class="secondary" onclick="downloadBXH('jpg')">TẢI JPG</button>
+<button class="gold" onclick="downloadBXH('pdf')">TẢI PDF</button>
+</div>
 
-const columns = rows.map(row =>  
-    [...row.querySelectorAll("th, td")].map(cell =>  
-        cell.innerText.trim()  
-    )  
-);  
+<div class="bg-preview" id="boardBg">
+SCRIM TP
+</div>
 
-const colCount = Math.max(...columns.map(row => row.length));  
-const colWidth = (width - 60) / colCount;  
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>HẠNG</th>
+<th>ĐỘI</th>
+<th>TRẬN</th>
+<th>KILL</th>
+<th>ĐIỂM HẠNG</th>
+<th>TỔNG</th>
+</tr>
+</thead>
+<tbody id="board"></tbody>
+</table>
+</div>
 
-columns.forEach((row, i) => {  
-    const y = 155 + i * rowHeight;  
+<p id="empty" class="small">Chưa có dữ liệu BXH.</p>
+<button class="secondary" onclick="refreshBoard()">↻ LÀM MỚI BXH</button>
+</section>
 
-    ctx.fillStyle = i === 0 ? "#e5a900" : "#1e293b";  
-    ctx.fillRect(30, y, width - 60, rowHeight - 5);  
+<section class="panel">
+<h2>⚙️ QUẢN TRỊ ADMIN</h2>
 
-    ctx.fillStyle = "#ffffff";  
-    ctx.font = i === 0 ? "bold 22px Arial" : "20px Arial";  
+<div class="status">
+Dữ liệu được lưu trên trình duyệt của thiết bị này.
+Muốn đồng bộ nhiều điện thoại cần kết nối Firebase.
+</div>
 
-    row.forEach((cell, j) => {  
-        ctx.fillText(  
-            cell,  
-            30 + j * colWidth + colWidth / 2,  
-            y + 37,  
-            colWidth - 10  
-        );  
-    });  
-});  
+<div class="tabs">
+<button class="secondary" onclick="tab('boards')">Quản lý BXH</button>
+<button class="secondary" onclick="tab('teams')">Quản lý đội</button>
+<button class="secondary" onclick="tab('results')">Kết quả trận</button>
+<button class="secondary" onclick="tab('templates')">Ảnh nền</button>
+</div>
 
-const link = document.createElement("a");  
-link.download = "SCRIM_TP_BXH.png";  
-link.href = canvas.toDataURL("image/png");  
-document.body.appendChild(link);  
-link.click();  
-link.remove();
+<!-- QUẢN LÝ BXH -->
+<div id="boards" class="tab panel hidden">
+<h2>📋 THÊM / XÓA BẢNG XẾP HẠNG</h2>
 
+<input id="newBoardName" placeholder="Tên BXH mới, ví dụ: BẢNG B1">
+<button onclick="addBoard()">+ THÊM BXH</button>
+
+<div id="boardList"></div>
+
+<p class="small">
+Mỗi BXH có kết quả trận riêng. Xóa BXH sẽ xóa cả kết quả của BXH đó.
+</p>
+</div>
+
+<!-- QUẢN LÝ ĐỘI -->
+<div id="teams" class="tab panel hidden">
+<h2>👥 QUẢN LÝ ĐỘI</h2>
+
+<input id="teamName" placeholder="Tên đội">
+<input id="teamLogo" placeholder="URL logo đội (không bắt buộc)">
+<textarea id="uids" rows="3" placeholder="UID tuyển thủ, mỗi UID một dòng"></textarea>
+
+<input type="hidden" id="editTeamId">
+
+<button onclick="addTeam()" id="teamSubmit">+ THÊM ĐỘI</button>
+<button class="secondary hidden" id="cancelEdit" onclick="cancelTeamEdit()">HỦY SỬA</button>
+
+<div id="teamList"></div>
+</div>
+
+<!-- KẾT QUẢ -->
+<div id="results" class="tab panel hidden">
+<h2>🎮 NHẬP KẾT QUẢ TRẬN</h2>
+
+<input id="matchName" placeholder="Tên trận: B1 - GAME 1">
+<input id="matchDate" type="datetime-local">
+
+<select id="resultTeam"></select>
+
+<div class="row">
+<input id="kills" type="number" min="0" placeholder="Số Kill">
+<input id="placePts" type="number" min="0" placeholder="Điểm thứ hạng">
+</div>
+
+<input type="hidden" id="editResultId">
+
+<button onclick="addResult()" id="resultSubmit">LƯU KẾT QUẢ</button>
+<button class="secondary hidden" id="cancelResultEdit" onclick="cancelResultEdit()">HỦY SỬA</button>
+
+<p class="small">1 Kill = 1 điểm. Tổng điểm = Kill + điểm thứ hạng.</p>
+
+<div id="resultList"></div>
+</div>
+
+<!-- ẢNH NỀN -->
+<div id="templates" class="tab panel hidden">
+<h2>🖼️ KHO ẢNH NỀN BXH</h2>
+
+<input id="templateName" placeholder="Tên mẫu ảnh">
+<input id="templateFile" type="file" accept="image/*">
+
+<button onclick="addTemplate()">+ THÊM ẢNH NỀN</button>
+
+<div id="templateList"></div>
+</div>
+
+</section>
+
+</main>
+
+<footer>SCRIM TP • FREE FIRE TOURNAMENT</footer>
+
+<script>
+const KEY = 'SCRIM_TP_COMPLETE_V2';
+
+function loadDB(){
+ try{
+  return JSON.parse(localStorage.getItem(KEY)) || {};
+ }catch(e){
+  return {};
+ }
 }
 
-</script>  
-</body></html>
+let db = loadDB();
+
+if(!Array.isArray(db.teams)) db.teams=[];
+if(!Array.isArray(db.boards)) db.boards=[];
+if(!Array.isArray(db.templates)) db.templates=[];
+
+if(db.boards.length===0){
+ db.boards.push({
+  id:Date.now(),
+  name:'BẢNG XẾP HẠNG CHÍNH',
+  results:Array.isArray(db.results)?db.results:[]
+ });
+}
+
+if(!db.activeBoard || !db.boards.some(b=>b.id===db.activeBoard)){
+ db.activeBoard=db.boards[0].id;
+}
+
+if(!Number.isInteger(db.activeTemplate)) db.activeTemplate=-1;
+
+function currentBoard(){
+ return db.boards.find(b=>b.id===db.activeBoard);
+}
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(db));
+  refreshAll();
+ }catch(e){
+  alert('Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt ảnh nền hoặc dữ liệu không cần thiết.');
+ }
+}
+
+function tab(id){
+ document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;',
+ '"':'&quot;',"'":'&#39;'
+ })[c]);
+}
+
+/* QUẢN LÝ BXH */
+
+function addBoard(){
+ const name=document.getElementById('newBoardName').value.trim();
+
+ if(!name){
+  alert('Nhập tên BXH!');
+  return;
+ }
+
+ if(db.boards.some(b=>b.name.toLowerCase()===name.toLowerCase())){
+  alert('Tên BXH đã tồn tại!');
+  return;
+ }
+
+ const board={
+  id:Date.now(),
+  name:name,
+  results:[]
+ };
+
+ db.boards.push(board);
+ db.activeBoard=board.id;
+
+ document.getElementById('newBoardName').value='';
+ save();
+}
+
+function switchBoard(){
+ db.activeBoard=Number(document.getElementById('boardSelect').value);
+ save();
+}
+
+function renameBoard(id){
+ const board=db.boards.find(b=>b.id===id);
+ if(!board)return;
+
+ const name=prompt('Nhập tên BXH mới:',board.name);
+ if(name===null)return;
+
+ if(!name.trim()){
+  alert('Tên không được để trống!');
+  return;
+ }
+
+ board.name=name.trim();
+ save();
+}
+
+function deleteBoard(id){
+ if(db.boards.length<=1){
+  alert('Phải giữ lại ít nhất một BXH!');
+  return;
+ }
+
+ const board=db.boards.find(b=>b.id===id);
+ if(!board)return;
+
+ if(!confirm('Xóa BXH '+board.name+' và toàn bộ kết quả trong BXH này?'))return;
+
+ db.boards=db.boards.filter(b=>b.id!==id);
+
+ if(db.activeBoard===id){
+  db.activeBoard=db.boards[0].id;
+ }
+
+ save();
+}
+
+function renderBoards(){
+ const select=document.getElementById('boardSelect');
+
+ select.innerHTML=db.boards.map(b=>
+  `<option value="${b.id}" ${b.id===db.activeBoard?'selected':''}>${esc(b.name)}</option>`
+ ).join('');
+
+ document.getElementById('boardList').innerHTML=db.boards.map(b=>`
+ <div class="item">
+  <span><b>${esc(b.name)}</b><br>
+  <small>${b.results.length} kết quả trận</small></span>
+  <span>
+   <button class="secondary" onclick="renameBoard(${b.id})">Sửa</button>
+   <button class="danger" onclick="deleteBoard(${b.id})">Xóa</button>
+  </span>
+ </div>
+ `).join('');
+}
+
+/* QUẢN LÝ ĐỘI */
+
+function addTeam(){
+ const name=document.getElementById('teamName').value.trim();
+ const logo=document.getElementById('teamLogo').value.trim();
+ const uids=document.getElementById('uids').value
+ .split(/[\n,]+/).map(x=>x.trim()).filter(Boolean);
+
+ const editId=Number(document.getElementById('editTeamId').value);
+
+ if(!name){
+  alert('Nhập tên đội!');
+  return;
+ }
+
+ const duplicate=db.teams.some(t=>
+  t.name.toLowerCase()===name.toLowerCase() && t.id!==editId
+ );
+
+ if(duplicate){
+  alert('Tên đội đã tồn tại!');
+  return;
+ }
+
+ if(editId){
+  const team=db.teams.find(t=>t.id===editId);
+  if(team){
+   team.name=name;
+   team.logo=logo;
+   team.uids=uids;
+
+   currentBoard().results.forEach(r=>{
+    if(r.teamId===editId)r.team=name;
+   });
+  }
+ }else{
+  db.teams.push({
+   id:Date.now(),
+   name,logo,uids
+  });
+ }
+
+ cancelTeamEdit();
+ save();
+}
+
+function editTeam(id){
+ const t=db.teams.find(x=>x.id===id);
+ if(!t)return;
+
+ document.getElementById('teamName').value=t.name;
+ document.getElementById('teamLogo').value=t.logo||'';
+ document.getElementById('uids').value=(t.uids||[]).join('\n');
+ document.getElementById('editTeamId').value=id;
+
+ document.getElementById('teamSubmit').textContent='LƯU THAY ĐỔI';
+ document.getElementById('cancelEdit').classList.remove('hidden');
+
+ tab('teams');
+}
+
+function cancelTeamEdit(){
+ document.getElementById('teamName').value='';
+ document.getElementById('teamLogo').value='';
+ document.getElementById('uids').value='';
+ document.getElementById('editTeamId').value='';
+ document.getElementById('teamSubmit').textContent='+ THÊM ĐỘI';
+ document.getElementById('cancelEdit').classList.add('hidden');
+}
+
+function deleteTeam(id){
+ if(!confirm('Xóa đội và kết quả liên quan của đội trong tất cả BXH?'))return;
+
+ db.teams=db.teams.filter(t=>t.id!==id);
+
+ db.boards.forEach(b=>{
+  b.results=b.results.filter(r=>r.teamId!==id);
+ });
+
+ save();
+}
+
+function renderTeams(){
+ document.getElementById('teamList').innerHTML=db.teams.map(t=>`
+ <div class="item">
+  <span>
+   <b>${esc(t.name)}</b><br>
+   <small>${(t.uids||[]).length} UID</small>
+  </span>
+  <span>
+   <button class="secondary" onclick="editTeam(${t.id})">Sửa</button>
+   <button class="danger" onclick="deleteTeam(${t.id})">Xóa</button>
+  </span>
+ </div>
+ `).join('');
+
+ document.getElementById('resultTeam').innerHTML=
+ '<option value="">-- Chọn đội --</option>'+
+ db.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');
+}
+
+/* KẾT QUẢ TRẬN */
+
+function addResult(){
+ const teamId=Number(document.getElementById('resultTeam').value);
+ const team=db.teams.find(t=>t.id===teamId);
+ const match=document.getElementById('matchName').value.trim();
+ const date=document.getElementById('matchDate').value;
+ const kills=Number(document.getElementById('kills').value);
+ const pts=Number(document.getElementById('placePts').value);
+ const editId=Number(document.getElementById('editResultId').value);
+
+ if(!team||!match||!Number.isFinite(kills)||!Number.isFinite(pts)||kills<0||pts<0||!Number.isInteger(kills)||!Number.isInteger(pts)){
+  alert('Vui lòng kiểm tra lại dữ liệu!');
+  return;
+ }
+
+ const board=currentBoard();
+
+ if(editId){
+  const r=board.results.find(x=>x.id===editId);
+  if(r){
+   Object.assign(r,{teamId,team:team.name,match,date,kills,pts});
+  }
+ }else{
+  board.results.push({
+   id:Date.now(),
+   teamId,team:team.name,match,date,kills,pts
+  });
+ }
+
+ cancelResultEdit();
+ save();
+}
+
+function editResult(id){
+ const r=currentBoard().results.find(x=>x.id===id);
+ if(!r)return;
+
+ document.getElementById('matchName').value=r.match;
+ document.getElementById('matchDate').value=r.date||'';
+ document.getElementById('resultTeam').value=r.teamId;
+ document.getElementById('kills').value=r.kills;
+ document.getElementById('placePts').value=r.pts;
+ document.getElementById('editResultId').value=id;
+
+ document.getElementById('resultSubmit').textContent='LƯU THAY ĐỔI';
+ document.getElementById('cancelResultEdit').classList.remove('hidden');
+ tab('results');
+}
+
+function cancelResultEdit(){
+ ['matchName','matchDate','kills','placePts','editResultId'].forEach(id=>{
+  document.getElementById(id).value='';
+ });
+
+ document.getElementById('resultTeam').value='';
+ document.getElementById('resultSubmit').textContent='LƯU KẾT QUẢ';
+ document.getElementById('cancelResultEdit').classList.add('hidden');
+}
+
+function deleteResult(id){
+ if(!confirm('Xóa kết quả trận này?'))return;
+
+ currentBoard().results=currentBoard().results.filter(r=>r.id!==id);
+ save();
+}
+
+function renderResults(){
+ document.getElementById('resultList').innerHTML=
+ currentBoard().results.slice().reverse().map(r=>`
+ <div class="item">
+  <span>
+   <b>${esc(r.match)}</b><br>
+   ${esc(r.team)}<br>
+   <small>${r.kills} Kill + ${r.pts} điểm hạng = ${r.kills+r.pts} điểm</small>
+  </span>
+  <span>
+   <button class="secondary" onclick="editResult(${r.id})">Sửa</button>
+   <button class="danger" onclick="deleteResult(${r.id})">Xóa</button>
+  </span>
+ </div>
+ `).join('');
+}
+
+/* TÍNH ĐIỂM */
+
+function totals(){
+ return db.teams.map(t=>{
+  const results=currentBoard().results.filter(r=>r.teamId===t.id);
+
+  const kills=results.reduce((a,r)=>a+r.kills,0);
+  const place=results.reduce((a,r)=>a+r.pts,0);
+
+  return {
+   ...t,
+   matches:new Set(results.map(r=>r.match)).size,
+   kills,
+   place,
+   total:kills+place
+  };
+ }).sort((a,b)=>b.total-a.total||b.kills-a.kills);
+}
+
+function refreshBoard(){
+ const data=totals();
+
+ document.getElementById('board').innerHTML=data.map((t,i)=>`
+ <tr>
+  <td class="rank">${i+1}</td>
+  <td class="team">${esc(t.name)}</td>
+  <td>${t.matches}</td>
+  <td>${t.kills}</td>
+  <td>${t.place}</td>
+  <td><b>${t.total}</b></td>
+ </tr>
+ `).join('');
+
+ document.getElementById('empty').style.display=data.length?'none':'block';
+
+ const active=db.templates[db.activeTemplate];
+
+ const bg=document.getElementById('boardBg');
+
+ bg.style.backgroundImage=active?
+  `linear-gradient(#0006,#0006),url("${active.data}")`:'';
+
+ bg.textContent=active?'': 'SCRIM TP • LEADERBOARD';
+}
+
+/* ẢNH NỀN */
+
+function addTemplate(){
+ const file=document.getElementById('templateFile').files[0];
+ const name=document.getElementById('templateName').value.trim()||'Mẫu BXH';
+
+ if(!file){
+  alert('Chọn ảnh trước!');
+  return;
+ }
+
+ if(!file.type.startsWith('image/')){
+  alert('File không phải ảnh!');
+  return;
+ }
+
+ if(file.size>3*1024*1024){
+  alert('Ảnh quá lớn! Hãy chọn ảnh dưới 3MB.');
+  return;
+ }
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+  db.templates.push({name,data:reader.result});
+  db.activeTemplate=db.templates.length-1;
+
+  document.getElementById('templateName').value='';
+  document.getElementById('templateFile').value='';
+
+  save();
+ };
+
+ reader.readAsDataURL(file);
+}
+
+function activateTemplate(i){
+ db.activeTemplate=i;
+ save();
+}
+
+function removeTemplate(i){
+ if(!confirm('Xóa mẫu ảnh này?'))return;
+
+ db.templates.splice(i,1);
+
+ if(db.activeTemplate===i)db.activeTemplate=-1;
+ else if(db.activeTemplate>i)db.activeTemplate--;
+
+ save();
+}
+
+function renderTemplates(){
+ document.getElementById('templateList').innerHTML=
+ db.templates.map((t,i)=>`
+ <div class="item">
+  <span>${esc(t.name)} ${db.activeTemplate===i?'(Đang dùng)':''}</span>
+  <span>
+   <button class="secondary" onclick="activateTemplate(${i})">Chọn</button>
+   <button class="danger" onclick="removeTemplate(${i})">Xóa</button>
+  </span>
+ </div>
+ `).join('');
+}
+
+/* XUẤT BXH */
+
+async function downloadBXH(type='png'){
+ const data=totals();
+
+ if(!data.length){
+  alert('Chưa có đội để xuất BXH!');
+  return;
+ }
+
+ const canvas=document.createElement('canvas');
+ const width=1400;
+ const rowHeight=85;
+ const height=300+data.length*rowHeight;
+
+ canvas.width=width;
+ canvas.height=height;
+
+ const ctx=canvas.getContext('2d');
+
+ const gradient=ctx.createLinearGradient(0,0,width,height);
+ gradient.addColorStop(0,'#080b12');
+ gradient.addColorStop(1,'#263b59');
+
+ ctx.fillStyle=gradient;
+ ctx.fillRect(0,0,width,height);
+
+ const active=db.templates[db.activeTemplate];
+
+ if(active){
+  try{
+   const img=new Image();
+   img.src=active.data;
+
+   await new Promise((resolve,reject)=>{
+    img.onload=resolve;
+    img.onerror=reject;
+   });
+
+   const scale=Math.max(width/img.width,height/img.height);
+   const w=img.width*scale;
+   const h=img.height*scale;
+
+   ctx.drawImage(img,(width-w)/2,(height-h)/2,w,h);
+
+   ctx.fillStyle='#050914cc';
+   ctx.fillRect(0,0,width,height);
+  }catch(e){
+   console.log(e);
+  }
+ }
+
+ ctx.textAlign='center';
+ ctx.fillStyle='#f5c451';
+ ctx.font='bold 75px Arial';
+ ctx.fillText('SCRIM TP',width/2,100);
+
+ ctx.fillStyle='#ffffff';
+ ctx.font='bold 36px Arial';
+ ctx.fillText(currentBoard().name,width/2,165);
+
+ ctx.font='22px Arial';
+ ctx.fillText('FREE FIRE • OFFICIAL LEADERBOARD',width/2,220);
+
+ const headers=['HẠNG','ĐỘI','TRẬN','KILL','ĐIỂM HẠNG','TỔNG'];
+
+ const values=data.map((t,i)=>[
+  i+1,t.name,t.matches,t.kills,t.place,t.total
+ ]);
+
+ const rows=[headers,...values];
+ const margin=40;
+ const colWidth=(width-margin*2)/6;
+
+ rows.forEach((row,i)=>{
+  const y=260+i*rowHeight;
+
+  ctx.fillStyle=i===0?'#d6a43a':'#101b2df0';
+  ctx.fillRect(margin,y,width-margin*2,rowHeight-5);
+
+  ctx.fillStyle='#ffffff';
+  ctx.font=i===0?'bold 24px Arial':'bold 25px Arial';
+
+  row.forEach((cell,j)=>{
+   ctx.fillText(
+    String(cell),
+    margin+j*colWidth+colWidth/2,
+    y+49,
+    colWidth-12
+   );
+  });
+ });
+
+ ctx.fillStyle='#f5c451';
+ ctx.font='bold 23px Arial';
+ ctx.fillText('SCRIM TP • ESPORTS TOURNAMENT',width/2,height-30);
+
+ if(type==='pdf'){
+  const win=window.open('','_blank');
+
+  if(!win){
+   alert('Hãy cho phép trình duyệt mở cửa sổ mới để lưu PDF.');
+   return;
+  }
+
+  const image=canvas.toDataURL('image/png');
+
+  win.document.write(`
+   <!DOCTYPE html>
+   <html><head><title>SCRIM TP</title>
+   <style>
+    @page{size:A4 landscape;margin:5mm}
+    body{margin:0}
+    img{width:100%;display:block}
+   </style></head>
+   <body>
+    <img src="${image}">
+    <script>
+     window.onload=()=>setTimeout(()=>window.print(),500);
+    <\/script>
+   </body></html>
+  `);
+
+  win.document.close();
+  return;
+ }
+
+ canvas.toBlob(blob=>{
+  if(!blob){
+   alert('Không tạo được ảnh!');
+   return;
+  }
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+
+  a.href=url;
+  a.download='SCRIM_TP_BXH.'+type;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+ },type==='jpg'?'image/jpeg':'image/png',0.95);
+}
+
+/* KHỞI ĐỘNG */
+
+function refreshAll(){
+ renderBoards();
+ renderTeams();
+ renderResults();
+ renderTemplates();
+ refreshBoard();
+}
+
+refreshAll();
+
+</script>
+</body>
+</html>
