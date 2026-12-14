@@ -25,7 +25,9 @@ footer{text-align:center;color:var(--muted);padding:25px}.pill{display:inline-bl
 <header><h1>SCRIM TP</h1><p>FREE FIRE TOURNAMENT • TEAM LEADERBOARD</p><span class="pill" id="connection">Chế độ bản mẫu – chưa kết nối dữ liệu trực tuyến</span></header>
 <main>
 <section class="panel">
- <div class="row" style="align-items:center"><div><h2>🏆 BẢNG XẾP HẠNG ĐỘI</h2><div class="small">Kill: 1 điểm • Điểm thứ hạng do Admin thiết lập</div></div><div style="max-width:190px"><button class="secondary" onclick="refreshBoard()">Làm mới BXH</but<button onclick="exportBoardPNG()">⬇ TẢI BXH PNG</button>ton></div></div>
+ <div class="row" style="align-items:center"><div><h2>🏆 BẢNG XẾP HẠNG ĐỘI</h2><div class="small">Kill: 1 điểm • Điểm thứ hạng do Admin thiết lập</div></div><div style="max-width:190px"><button class="secondary" onclick="refreshBoard()">Làm mới BXH</<button onclick="downloadBXH()">
+    ⬇ TẢI BXH PNG
+ </button>
  <div class="bg-preview" id="boardBg">SCRIM TP • LEADERBOARD</div>
  <div class="tablewrap"><table><thead><tr><th>Hạng</th><th style="text-align:left">Đội</th><th>Trận</th><th>Kill</th><th>Điểm hạng</th><th>Tổng</th></tr></thead><tbody id="board"></tbody></table></div>
  <p class="small" id="empty">Chưa có đội hoặc kết quả. Admin có thể thêm dữ liệu ở phần Quản trị.</p>
