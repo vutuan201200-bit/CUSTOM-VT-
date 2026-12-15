@@ -6,12 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CUSTOM VT | ESPORTS</title>
 <style>
-:root{
- --bg:#080e19;--panel:#111d30;--panel2:#0b1627;
- --line:#29415f;--blue:#008cff;--cyan:#00dcff;
- --white:#f3f7ff;--muted:#91a6c3;--gold:#ffc83d;
- --red:#e84d62;--green:#35d69a
-}
+:root{--bg:#080e19;--panel:#111d30;--panel2:#0b1627;--line:#29415f;--blue:#008cff;--cyan:#00dcff;--white:#f3f7ff;--muted:#91a6c3;--gold:#ffc83d;--red:#e84d62;--green:#35d69a}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top,#16385b,#080e19 60%);color:var(--white);font-family:Arial,sans-serif}
 button,input,textarea,select{font:inherit}
@@ -59,7 +54,7 @@ th{background:#eaf3ff;color:#13243b}
 .mention{background:#07516b;color:#9ceeff;border-radius:4px;padding:2px 4px;font-weight:bold}
 .member{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .member>div:first-child{min-width:0;overflow-wrap:anywhere}
-.teamlogo{width:42px;height:42px;object-fit:contain;background:white;border-radius:8px}
+.teamlogo{width:48px;height:48px;object-fit:contain;background:white;border-radius:8px;padding:2px}
 .mention-wrap{position:relative}
 .mention-list{position:absolute;z-index:15;bottom:100%;left:0;right:0;max-height:180px;overflow:auto;background:#10243b;border:1px solid var(--cyan);border-radius:8px}
 .mention-option{padding:10px;border-bottom:1px solid var(--line);cursor:pointer}
@@ -75,6 +70,7 @@ th{background:#eaf3ff;color:#13243b}
 footer{text-align:center;padding:25px;color:var(--muted)}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 #boardCapture{background:#0b1627;padding:12px;border-radius:10px}
+.preview-logo{max-width:100px;max-height:100px;object-fit:contain;background:white;padding:4px;border-radius:8px}
 @media(max-width:600px){header{padding:10px}.brand h1{font-size:18px}main{padding:8px}.panel{padding:12px}}
 </style>
 </head>
@@ -156,13 +152,15 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 <section id="register" class="page">
  <div class="panel">
   <h2>ĐĂNG KÝ ĐỘI THI ĐẤU</h2>
+  <p class="small">Đội trưởng có thể tự đăng ký, nhập danh sách tuyển thủ và tải logo. Đơn sẽ được Admin duyệt trước khi xuất hiện chính thức.</p>
   <form id="teamForm">
    <label>Tên đội</label><input id="teamName" required maxlength="40">
-   <label>Đội trưởng</label><input id="captain" required>
+   <label>Đội trưởng</label><input id="captain" required maxlength="50">
    <label>Danh sách tuyển thủ (mỗi người một dòng: Tên | Game ID)</label>
    <textarea id="players" rows="5" required placeholder="Nguyen Van A | 123456789"></textarea>
-   <label>Logo đội</label><input id="teamLogo" type="file" accept="image/*">
-   <button>GỬI ĐĂNG KÝ</button>
+   <label>Logo đội</label><input id="teamLogo" type="file" accept="image/png,image/jpeg,image/webp">
+   <p class="small">Logo sẽ được tự động nén trước khi lưu. Nên chọn ảnh vuông, rõ nét.</p>
+   <button id="submitTeamButton">GỬI ĐĂNG KÝ</button>
   </form>
   <hr><h3>ĐƠN ĐĂNG KÝ CỦA TÔI</h3><div id="myRegistration"></div>
   <hr><h3>ĐỘI ĐÃ ĐƯỢC DUYỆT</h3><div id="approvedTeams"></div>
@@ -287,9 +285,6 @@ import {
  getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,
  collection,query,orderBy,onSnapshot,getDocs,where,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import {
- getStorage,ref,uploadBytes,getDownloadURL
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
 /* FIREBASE CONFIG */
 const firebaseConfig={
@@ -306,7 +301,6 @@ const ADMIN_UID="lZStaAbMUGavBlPVRaUNkLeG9sc2";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
-const storage=getStorage(app);
 
 let currentUser=null;
 let profile=null;
@@ -347,6 +341,7 @@ function errorText(e){
  if(m.includes("weak-password"))return "Mật khẩu cần ít nhất 6 ký tự.";
  if(m.includes("invalid-credential"))return "Email hoặc mật khẩu không đúng.";
  if(m.includes("network-request-failed"))return "Lỗi mạng. Hãy thử lại.";
+ if(m.includes("quota-exceeded"))return "Firestore đã vượt giới hạn lưu trữ.";
  return m;
 }
 function showGateMessage(t){$("gateMessage").textContent=t}
@@ -441,7 +436,6 @@ function listenQuery(q,callback){
 async function loadProfile(user){
  const userRef=doc(db,"users",user.uid);
  let snap=await getDoc(userRef);
-
  if(!snap.exists()){
   const name=user.email?.split("@")[0]||"Thành viên";
   const initial={
@@ -462,7 +456,6 @@ async function startApp(user){
  currentUser=user;
  try{
   await loadProfile(user);
-
   const kickSnap=await getDoc(doc(db,"kickedUsers",user.uid));
   if(kickSnap.exists()&&kickSnap.data().kicked===true){
    toast("Tài khoản đã bị quản trị viên chặn.");
@@ -472,7 +465,6 @@ async function startApp(user){
 
   $("loginGate").classList.add("hidden");
   $("site").classList.remove("hidden");
-
   $("adminNav").classList.toggle("hidden",!canManage());
   $("newsSend").classList.toggle("hidden",!isAdmin());
   $("privateSend").classList.toggle("hidden",!canManage());
@@ -511,12 +503,10 @@ async function startApp(user){
     renderPrivateCandidates();
     $("statUsers").textContent=data.length;
    });
-
    listen("registrations",data=>{
     registrations=data;
     renderRegistrations();
    });
-
    listen("privateMembers",data=>{
     privateIds=data.map(x=>x.uid||x.id);
     renderPrivateMembers();
@@ -536,7 +526,6 @@ async function startApp(user){
   loadChats();
   if(privateAllowed||isAdmin())await loadRoom();
   showPage("home");
-
  }catch(e){
   console.error(e);
   toast("Không thể tải tài khoản: "+errorText(e));
@@ -580,8 +569,9 @@ window.saveDisplayName=async()=>{
   await updateDoc(doc(db,"users",currentUser.uid),{
    name,displayName:name,updatedAt:serverTimestamp()
   });
+  /* Không ghi role ở đây để tương thích Firestore Rules */
   await setDoc(doc(db,"publicProfiles",currentUser.uid),{
-   uid:currentUser.uid,name,displayName:name,role
+   uid:currentUser.uid,name,displayName:name,updatedAt:serverTimestamp()
   },{merge:true});
   profile={...profile,name,displayName:name};
   renderProfile();
@@ -605,45 +595,128 @@ function formatDate(v){
  }catch{return String(v)}
 }
 
+/* NÉN LOGO VÀ LƯU FIRESTORE - KHÔNG DÙNG FIREBASE STORAGE */
+async function compressTeamLogo(file){
+ if(!file)return "";
+ if(!file.type.startsWith("image/"))throw new Error("Tệp logo phải là hình ảnh.");
+ if(file.size>10*1024*1024)throw new Error("Ảnh gốc quá lớn. Hãy chọn ảnh dưới 10MB.");
+
+ let image;
+ try{
+  image=await createImageBitmap(file);
+ }catch{
+  throw new Error("Không đọc được ảnh. Hãy chọn PNG, JPG hoặc WEBP.");
+ }
+
+ const maxSide=640;
+ const ratio=Math.min(1,maxSide/Math.max(image.width,image.height));
+ const canvas=document.createElement("canvas");
+ canvas.width=Math.max(1,Math.round(image.width*ratio));
+ canvas.height=Math.max(1,Math.round(image.height*ratio));
+ const ctx=canvas.getContext("2d");
+ if(!ctx){image.close();throw new Error("Trình duyệt không hỗ trợ xử lý ảnh.");}
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ image.close();
+
+ /* WebP giữ nền trong suốt tốt hơn JPEG */
+ let blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",0.82));
+ let mime="image/webp";
+
+ /* Trình duyệt cũ không hỗ trợ WebP thì dùng JPEG */
+ if(!blob){
+  const bg=document.createElement("canvas");
+  bg.width=canvas.width;bg.height=canvas.height;
+  const bctx=bg.getContext("2d");
+  bctx.fillStyle="#ffffff";
+  bctx.fillRect(0,0,bg.width,bg.height);
+  bctx.drawImage(canvas,0,0);
+  blob=await new Promise(resolve=>bg.toBlob(resolve,"image/jpeg",0.78));
+  mime="image/jpeg";
+ }
+ if(!blob)throw new Error("Không thể nén logo.");
+
+ let quality=0.78;
+ while(blob.size>420*1024&&quality>0.35){
+  quality-=0.08;
+  blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,quality));
+  if(!blob)break;
+ }
+ if(!blob||blob.size>420*1024){
+  throw new Error("Logo vẫn quá lớn sau khi nén. Hãy chọn ảnh khác.");
+ }
+
+ return await new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(new Error("Không đọc được ảnh sau khi nén."));
+  reader.readAsDataURL(blob);
+ });
+}
+
 /* TEAM REGISTRATION */
 function renderTeams(){
  const approved=teams.filter(t=>t.status==="approved"||!t.status);
  $("approvedTeams").innerHTML=approved.map(t=>`
   <div class="member">
-   <div>${t.logo?`<img class="teamlogo" src="${esc(t.logo)}">`:""}
-    <b>${esc(t.teamName||t.name||"Đội")}</b>
-    <small>Đội trưởng: ${esc(t.captain||"")}</small>
+   <div class="row">
+    ${t.logo?`<img class="teamlogo" src="${esc(t.logo)}" alt="Logo đội">`:""}
+    <div><b>${esc(t.teamName||t.name||"Đội")}</b>
+    <small>Đội trưởng: ${esc(t.captain||"")}</small></div>
    </div><span class="tag">ĐÃ DUYỆT</span>
   </div>`).join("")||"<p class='muted'>Chưa có đội được duyệt.</p>";
 
  $("teamDetails").innerHTML=approved.map(t=>`
   <div class="stat">
    <div class="row">
-    ${t.logo?`<img class="teamlogo" src="${esc(t.logo)}">`:""}
+    ${t.logo?`<img class="teamlogo" src="${esc(t.logo)}" alt="Logo đội">`:""}
     <b>${esc(t.teamName||"Đội")}</b>
    </div>
    <p>Đội trưởng: ${esc(t.captain||"")}</p>
    <p><b>Danh sách tuyển thủ:</b></p>
    <pre style="white-space:pre-wrap;color:#dceaff">${esc(t.players||"Chưa có danh sách")}</pre>
   </div>`).join("")||"<p class='muted'>Chưa có đội.</p>";
+
+ if(isAdmin()){
+  $("adminTeams").innerHTML=approved.map(t=>`
+   <div class="member">
+    <div class="row">
+     ${t.logo?`<img class="teamlogo" src="${esc(t.logo)}">`:""}
+     <div><b>${esc(t.teamName||"Đội")}</b><small>${esc(t.captain||"")}</small></div>
+    </div>
+    <button class="danger" onclick="deleteTeam('${t.id}')">XÓA ĐỘI</button>
+   </div>`).join("")||"<p class='muted'>Chưa có đội.</p>";
+  renderRegistrations();
+ }
 }
 
 function renderRegistrations(){
+ if(!currentUser)return;
  const mine=registrations.filter(r=>r.uid===currentUser.uid);
  $("myRegistration").innerHTML=mine.map(r=>`
   <div class="stat">
-   <b>${esc(r.teamName||"Đội")}</b>
-   <p>Trạng thái: ${esc(r.status||"pending")}</p>
-   <p class="small">Đội trưởng: ${esc(r.captain||"")}</p>
+   <div class="row">
+    <div><b>${esc(r.teamName||"Đội")}</b>
+     <p>Trạng thái: <span class="tag">${esc(r.status==="approved"?"Đã duyệt":r.status==="rejected"?"Bị từ chối":"Chờ duyệt")}</span></p>
+     <p class="small">Đội trưởng: ${esc(r.captain||"")}</p>
+    </div>
+    ${r.logo?`<img class="teamlogo" src="${esc(r.logo)}" alt="Logo đội">`:""}
+   </div>
   </div>`).join("")||"<p class='muted'>Bạn chưa gửi đăng ký.</p>";
 
  if(isAdmin()){
   $("pendingList").innerHTML=registrations.filter(r=>(r.status||"pending")==="pending").map(r=>`
    <div class="stat">
-    <b>${esc(r.teamName)}</b>
-    <p>Đội trưởng: ${esc(r.captain||"")}</p>
-    <p>${esc(r.players||"")}</p>
-    <button onclick="approveRegistration('${r.id}')">DUYỆT</button>
+    <div class="row">
+     <div><b>${esc(r.teamName)}</b>
+      <p>Đội trưởng: ${esc(r.captain||"")}</p>
+      <p class="small">UID người đăng ký: ${esc(r.uid||"")}</p>
+     </div>
+     ${r.logo?`<img class="preview-logo" src="${esc(r.logo)}" alt="Logo đội">`:"<span class='muted'>Chưa có logo</span>"}
+    </div>
+    <p><b>Danh sách tuyển thủ:</b></p>
+    <pre style="white-space:pre-wrap;color:#dceaff">${esc(r.players||"")}</pre>
+    <button onclick="approveRegistration('${r.id}')">DUYỆT ĐỘI</button>
     <button class="danger" onclick="rejectRegistration('${r.id}')">TỪ CHỐI</button>
    </div>`).join("")||"<p class='muted'>Không có đơn chờ.</p>";
  }
@@ -651,25 +724,43 @@ function renderRegistrations(){
 
 $("teamForm").addEventListener("submit",async e=>{
  e.preventDefault();
+ if(!currentUser)return toast("Hãy đăng nhập trước.");
+ const button=$("submitTeamButton");
+ if(button.disabled)return;
+ const teamName=$("teamName").value.trim();
+ const captain=$("captain").value.trim();
+ const players=$("players").value.trim();
+ const file=$("teamLogo").files[0];
+
+ if(!teamName||!captain||!players)return toast("Vui lòng nhập đầy đủ thông tin đội.");
+ if(teamName.length>40)return toast("Tên đội tối đa 40 ký tự.");
+
+ button.disabled=true;
+ button.textContent="ĐANG GỬI...";
  try{
-  let logo="";
-  const file=$("teamLogo").files[0];
-  if(file){
-   if(file.size>3*1024*1024)return toast("Logo tối đa 3MB.");
-   const fileRef=ref(storage,`team-logos/${currentUser.uid}/${Date.now()}_${file.name}`);
-   await uploadBytes(fileRef,file);
-   logo=await getDownloadURL(fileRef);
-  }
+  toast("Đang xử lý logo đội...");
+  const logo=await compressTeamLogo(file);
+
+  /* Lưu dữ liệu đăng ký và logo trong cùng tài liệu Firestore */
   await addDoc(collection(db,"registrations"),{
    uid:currentUser.uid,
-   teamName:$("teamName").value.trim(),
-   captain:$("captain").value.trim(),
-   players:$("players").value.trim(),
-   logo,status:"pending",createdAt:serverTimestamp()
+   teamName,
+   captain,
+   players,
+   logo,
+   status:"pending",
+   createdAt:serverTimestamp()
   });
+
   $("teamForm").reset();
-  toast("Đã gửi đơn đăng ký đội.");
- }catch(e){toast(errorText(e))}
+  toast("Đã gửi đăng ký đội. Vui lòng chờ Admin duyệt.");
+ }catch(e){
+  console.error(e);
+  toast(errorText(e));
+ }finally{
+  button.disabled=false;
+  button.textContent="GỬI ĐĂNG KÝ";
+ }
 });
 
 window.approveRegistration=async id=>{
@@ -689,6 +780,14 @@ window.rejectRegistration=async id=>{
  try{
   await updateDoc(doc(db,"registrations",id),{status:"rejected"});
   toast("Đã từ chối đơn.");
+ }catch(e){toast(errorText(e))}
+};
+window.deleteTeam=async id=>{
+ if(!isAdmin())return;
+ if(!confirm("Bạn muốn xóa đội này khỏi danh sách?"))return;
+ try{
+  await deleteDoc(doc(db,"teams",id));
+  toast("Đã xóa đội.");
  }catch(e){toast(errorText(e))}
 };
 
@@ -771,11 +870,7 @@ window.scoreMatch=async id=>{
  try{
   const old=Array.isArray(m.scores)?[...m.scores]:[];
   const index=old.findIndex(x=>String(x.teamName).toLowerCase()===team.toLowerCase());
-  const entry={
-   teamName:team,kills,placement,
-   placementPoints:placePoints,points:total,
-   updatedAt:new Date().toISOString()
-  };
+  const entry={teamName:team,kills,placement,placementPoints:placePoints,points:total,updatedAt:new Date().toISOString()};
   if(index>=0)old[index]=entry;
   else old.push(entry);
   await updateDoc(doc(db,"matches",id),{
@@ -803,7 +898,7 @@ function renderBoard(){
   const t=teams.find(x=>(x.teamName||x.name)===r.teamName);
   return `<tr>
    <td>${i+1}</td>
-   <td>${t?.logo?`<img class="teamlogo" src="${esc(t.logo)}">`:"—"}</td>
+   <td>${t?.logo?`<img class="teamlogo" src="${esc(t.logo)}" alt="Logo">`:"—"}</td>
    <td><b>${esc(r.teamName)}</b></td>
    <td>${r.matches}</td><td>${r.booyah}</td><td>${r.kills}</td>
    <td><b>${r.points}</b></td>
@@ -816,20 +911,13 @@ window.exportBoard=async()=>{
  if(!window.html2canvas)return toast("Chưa tải được công cụ xuất ảnh. Kiểm tra mạng.");
  try{
   const element=$("boardCapture");
-  const canvas=await html2canvas(element,{
-   backgroundColor:"#0b1627",
-   scale:2,
-   useCORS:true
-  });
+  const canvas=await html2canvas(element,{backgroundColor:"#0b1627",scale:2,useCORS:true});
   canvas.toBlob(blob=>{
    if(!blob)return toast("Không tạo được ảnh BXH.");
    const url=URL.createObjectURL(blob);
    const a=document.createElement("a");
-   a.href=url;
-   a.download="CUSTOM-VT-BXH.png";
-   document.body.appendChild(a);
-   a.click();
-   a.remove();
+   a.href=url;a.download="CUSTOM-VT-BXH.png";
+   document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),1500);
    toast("Đã tạo ảnh BXH. Kiểm tra thư mục tải xuống.");
   },"image/png");
@@ -902,10 +990,7 @@ window.sendChat=async room=>{
  try{
   const mentions=mentionTargets[room]||[];
   await addDoc(collection(db,getChatPath(room)),{
-   uid:currentUser.uid,
-   name:safeName(),
-   role,
-   text,
+   uid:currentUser.uid,name:safeName(),role,text,
    mentions:mentions.filter(x=>text.includes(x.token)),
    createdAt:serverTimestamp()
   });
