@@ -3,1678 +3,466 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CUSTOM VT</title>
-
 <style>
-:root{
- --bg:#080d18;
- --panel:#111b2d;
- --line:#263b59;
- --blue:#00baff;
- --cyan:#00e5ff;
- --white:#f4f8ff;
- --muted:#91a5c2;
- --gold:#ffc83d;
-}
+:root{--bg:#080e19;--panel:#111e32;--line:#29415f;--blue:#009dff;--cyan:#00e5ff;--white:#f5f8ff;--muted:#9aacc4;--gold:#ffc83d}
 *{box-sizing:border-box}
-body{
- margin:0;
- background:radial-gradient(circle at top,#132d4b,#080d18 55%);
- color:var(--white);
- font-family:Arial,sans-serif
-}
-header{
- padding:18px 15px;
- background:#08111eeF;
- border-bottom:1px solid var(--line);
- position:sticky;
- top:0;
- z-index:5
-}
+body{margin:0;background:radial-gradient(circle at top,#173653,#080e19 65%);color:var(--white);font-family:Arial}
+header{background:#091321;border-bottom:1px solid var(--line);padding:13px;position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:12px}
-.logo{
- width:48px;height:48px;
- border:2px solid var(--cyan);
- display:grid;place-items:center;
- color:var(--cyan);font-size:24px;
- font-weight:1000;transform:skew(-8deg);
- box-shadow:0 0 18px #00baff55
-}
-.brand h1{margin:0;font-size:22px;letter-spacing:2px}
-.brand small{color:var(--cyan);letter-spacing:3px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0 0}
-nav button{
- white-space:nowrap;background:#14233a;
- border:1px solid var(--line);color:white;
- padding:10px 13px;border-radius:8px
-}
-nav button.active{background:var(--blue);color:#00121c;font-weight:bold}
-main{max-width:1100px;margin:auto;padding:15px}
-.page{display:none}
-.page.active{display:block}
-.panel{
- background:linear-gradient(145deg,#14233a,#0d1728);
- border:1px solid var(--line);
- border-radius:14px;padding:16px;
- margin:12px 0;box-shadow:0 8px 25px #0004
-}
-h2{font-size:20px;margin:0 0 14px;color:var(--cyan)}
-h3{margin:8px 0;color:#fff}
-input,textarea,select{
- width:100%;padding:12px;margin:6px 0 12px;
- background:#081321;color:white;
- border:1px solid #345071;border-radius:8px;
- outline:none
-}
-input:focus,textarea:focus{border-color:var(--cyan)}
-button,.btn{
- cursor:pointer;border:0;border-radius:8px;
- padding:11px 14px;
- background:linear-gradient(90deg,#008dff,#00d5ff);
- color:#00111b;font-weight:bold
-}
-button.secondary{
- background:#243650;color:white;border:1px solid #49617e
-}
-button.danger{background:#9c2636;color:white}
-button.gold{background:var(--gold);color:#241800}
-button:disabled{opacity:.5;cursor:not-allowed}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
-.row>*{flex:1}
-.small{font-size:12px;color:var(--muted)}
-.muted{color:var(--muted)}
-.hidden{display:none!important}
+.logo{width:48px;height:48px;border:2px solid var(--cyan);display:grid;place-items:center;color:var(--cyan);font-size:25px;font-weight:1000;box-shadow:0 0 15px #00baff55}
+.brand h1{margin:0;letter-spacing:2px}.brand small{color:var(--cyan);letter-spacing:2px}
+nav{display:flex;gap:7px;overflow-x:auto;margin-top:12px}
+button{border:0;border-radius:8px;padding:11px 14px;background:linear-gradient(90deg,#008cff,#00d5ff);color:#001321;font-weight:bold;cursor:pointer}
+nav button{flex-shrink:0;background:#192b43;color:white;border:1px solid var(--line)}
+nav button.active{background:var(--blue);color:#001321}
+main{max-width:1100px;margin:auto;padding:13px}
+.page{display:none}.page.active{display:block}
+.panel{background:linear-gradient(145deg,#14243b,#0c1728);border:1px solid var(--line);padding:15px;border-radius:13px;margin:12px 0}
+h2{color:var(--cyan);font-size:20px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 12px;background:#081321;color:white;border:1px solid #345071;border-radius:8px}
+textarea{min-height:90px}
 table{width:100%;border-collapse:collapse;min-width:500px}
-th,td{padding:11px 8px;border-bottom:1px solid #263b59;text-align:center}
+td,th{padding:11px;border-bottom:1px solid var(--line);text-align:center}
 th{background:#eaf3ff;color:#102039}
-.table-wrap{overflow-x:auto;border-radius:9px}
-.rank1{color:#ffc83d;font-weight:bold}
-.rank2{color:#dce8f5;font-weight:bold}
-.rank3{color:#d99a67;font-weight:bold}
-.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat{background:#0b1728;border:1px solid var(--line);border-radius:10px;padding:15px}
-.stat strong{font-size:24px;color:var(--cyan);display:block}
-.chatbox{
- height:300px;overflow-y:auto;background:#081321;
- border:1px solid var(--line);border-radius:9px;
- padding:10px;margin-bottom:10px
-}
-.msg{padding:9px;margin:7px 0;background:#15263d;border-radius:8px;overflow-wrap:anywhere}
+.tablewrap{overflow:auto}
+.small{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.stat{padding:14px;background:#091726;border:1px solid var(--line);border-radius:10px}
+.stat strong{display:block;color:var(--cyan);font-size:24px}
+.hidden{display:none!important}
+#gate{position:fixed;inset:0;background:#07111f;z-index:20;display:grid;place-items:center;padding:15px;overflow:auto}
+.gatebox{width:100%;max-width:420px;padding:22px;background:#13233a;border:1px solid var(--cyan);border-radius:15px}
+.gatebox h1{text-align:center;letter-spacing:3px}
+.gatebox p{text-align:center;color:var(--cyan)}
+#message{color:var(--cyan);min-height:22px}
+.chatbox{height:270px;overflow:auto;background:#071321;padding:10px;border-radius:8px}
+.msg{padding:9px;margin:7px 0;background:#192b43;border-radius:8px;overflow-wrap:anywhere}
 .msg b{color:var(--cyan)}
-.msg small{display:block;color:var(--muted);margin-top:5px}
-.member{
- display:flex;justify-content:space-between;
- gap:8px;align-items:center;padding:10px;
- border-bottom:1px solid var(--line)
-}
-.tag{font-size:11px;padding:4px 7px;background:#173b52;border-radius:20px;color:var(--cyan)}
+.badge{font-size:11px;padding:4px 7px;border-radius:10px;background:#164d72;color:#a8eaff}
+.adminbadge{background:#695016;color:#ffe08a}
 footer{text-align:center;color:var(--muted);padding:25px}
-#toast{
- position:fixed;bottom:18px;left:50%;
- transform:translateX(-50%);
- background:#e8f6ff;color:#061321;
- padding:12px 18px;border-radius:9px;
- display:none;z-index:30;max-width:90%;
- font-weight:bold
-}
-img.teamlogo{
- width:42px;height:42px;
- object-fit:contain;border-radius:8px;background:#fff
-}
-
-/* MÀN HÌNH ĐĂNG NHẬP */
-#loginGate{
- position:fixed;inset:0;z-index:100;
- display:flex;align-items:center;justify-content:center;
- padding:18px;
- background:radial-gradient(circle at top,#16395c,#050a13 70%);
- overflow-y:auto
-}
-.gate-card{
- width:100%;max-width:430px;
- padding:24px;
- border:1px solid #17658b;
- border-radius:18px;
- background:linear-gradient(145deg,#14233a,#081321);
- box-shadow:0 0 35px #00baff35;
- margin:auto
-}
-.gate-logo{
- width:70px;height:70px;margin:0 auto 14px;
- display:grid;place-items:center;
- border:2px solid var(--cyan);
- color:var(--cyan);font-size:32px;
- font-weight:1000;transform:skew(-8deg);
- box-shadow:0 0 25px #00baff66
-}
-.gate-title{text-align:center}
-.gate-title h1{margin:5px 0;letter-spacing:3px}
-.gate-title p{color:var(--cyan);font-size:12px;letter-spacing:3px}
-.gate-tabs{display:flex;gap:8px;margin:20px 0}
-.gate-tabs button{flex:1}
-.gate-tabs button.selected{
- background:var(--cyan);color:#00121c
-}
-.gate-form{display:none}
-.gate-form.active{display:block}
-.gate-message{
- min-height:20px;color:var(--cyan);
- font-size:13px;margin:8px 0
-}
-#siteShell[hidden]{display:none!important}
 </style>
 </head>
-
 <body>
 
-<!-- MÀN HÌNH BẮT BUỘC ĐĂNG NHẬP -->
-<div id="loginGate">
- <div class="gate-card">
-  <div class="gate-logo">VT</div>
-  <div class="gate-title">
-   <h1>CUSTOM VT</h1>
-   <p>FREE FIRE TOURNAMENT</p>
-   <div class="small">ĐĂNG NHẬP ĐỂ TIẾP TỤC</div>
-  </div>
-
-  <div class="gate-tabs">
-   <button id="tabLogin" class="selected" type="button">ĐĂNG NHẬP</button>
-   <button id="tabSignup" class="secondary" type="button">TẠO TÀI KHOẢN</button>
-  </div>
-
-  <form id="gateLoginForm" class="gate-form active">
-   <h3>ĐĂNG NHẬP THÀNH VIÊN</h3>
-   <input id="gateLoginEmail" type="email" placeholder="Email" required>
-   <input id="gateLoginPassword" type="password" placeholder="Mật khẩu" required>
-   <button type="submit" style="width:100%">ĐĂNG NHẬP</button>
-   <button type="button" class="secondary" id="gateReset" style="width:100%;margin-top:9px">QUÊN MẬT KHẨU</button>
-  </form>
-
-  <form id="gateSignupForm" class="gate-form">
-   <h3>TẠO TÀI KHOẢN THÀNH VIÊN</h3>
-   <input id="gateSignupName" placeholder="Tên hiển thị" required maxlength="35">
-   <input id="gateSignupEmail" type="email" placeholder="Email" required>
-   <input id="gateSignupPassword" type="password" placeholder="Mật khẩu (ít nhất 6 ký tự)" minlength="6" required>
-   <button type="submit" style="width:100%">TẠO TÀI KHOẢN</button>
-  </form>
-
-  <div id="gateMessage" class="gate-message"></div>
-  <p class="small" style="text-align:center">CUSTOM VT • ESPORTS COMMUNITY</p>
- </div>
+<div id="gate">
+<div class="gatebox">
+<div class="logo" style="margin:auto;width:65px;height:65px">VT</div>
+<h1>CUSTOM VT</h1><p>FREE FIRE TOURNAMENT</p>
+<div id="login">
+<h3>ĐĂNG NHẬP</h3>
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Mật khẩu">
+<button onclick="login()" style="width:100%">ĐĂNG NHẬP</button>
+<p onclick="showRegister()" style="cursor:pointer">Chưa có tài khoản? Đăng ký</p>
+<p onclick="resetPassword()" style="cursor:pointer">Quên mật khẩu?</p>
+</div>
+<div id="register" class="hidden">
+<h3>TẠO TÀI KHOẢN</h3>
+<input id="regName" placeholder="Tên hiển thị">
+<input id="regEmail" type="email" placeholder="Email">
+<input id="regPassword" type="password" placeholder="Mật khẩu ít nhất 6 ký tự">
+<button onclick="signup()" style="width:100%">TẠO TÀI KHOẢN</button>
+<p onclick="showLogin()" style="cursor:pointer">Quay lại đăng nhập</p>
+</div>
+<div id="message"></div>
+</div>
 </div>
 
-<div id="siteShell" hidden>
-
+<div id="app" class="hidden">
 <header>
- <div class="brand">
-  <div class="logo">VT</div>
-  <div>
-   <h1>CUSTOM VT</h1>
-   <small>FREE FIRE TOURNAMENT</small>
-  </div>
- </div>
-
- <nav id="nav">
-  <button data-page="home" class="active">TRANG CHỦ</button>
-  <button data-page="board">BXH TỔNG</button>
-  <button data-page="register">ĐĂNG KÝ ĐỘI</button>
-  <button data-page="matches">LỊCH THI ĐẤU</button>
-  <button data-page="community">COMMUNITY</button>
-  <button data-page="news">THÔNG BÁO</button>
-  <button data-page="private">VT PRIVATE</button>
-  <button data-page="room">THÔNG TIN PHÒNG</button>
-  <button data-page="account">TÀI KHOẢN</button>
-  <button data-page="admin" id="adminNav" class="hidden">ADMIN</button>
- </nav>
+<div class="brand"><div class="logo">VT</div><div><h1>CUSTOM VT</h1><small>FREE FIRE TOURNAMENT</small></div></div>
+<nav>
+<button class="active" onclick="page('home',this)">TRANG CHỦ</button>
+<button onclick="page('board',this)">BXH TỔNG</button>
+<button onclick="page('registerTeam',this)">ĐĂNG KÝ ĐỘI</button>
+<button onclick="page('matches',this)">LỊCH THI ĐẤU</button>
+<button onclick="page('chat',this)">CỘNG ĐỒNG</button>
+<button onclick="page('news',this)">THÔNG BÁO</button>
+<button onclick="page('private',this)">PHÒNG RIÊNG</button>
+<button onclick="page('admin',this)" id="adminNav" class="hidden">QUẢN TRỊ</button>
+<button onclick="logout()">ĐĂNG XUẤT</button>
+</nav>
 </header>
 
 <main>
-
 <section id="home" class="page active">
- <div class="panel">
-  <h2>CUSTOM VT - ESPORTS</h2>
-  <p>Hệ thống quản lý giải đấu Free Fire.</p>
-  <div class="card-grid">
-   <div class="stat"><strong id="homeTeams">0</strong><span>ĐỘI THI ĐẤU</span></div>
-   <div class="stat"><strong id="homeMatches">0</strong><span>TRẬN ĐẤU</span></div>
-   <div class="stat"><strong id="homeUsers">—</strong><span>TÀI KHOẢN</span></div>
-  </div>
- </div>
- <div class="panel">
-  <h2>TRẠNG THÁI TÀI KHOẢN</h2>
-  <div id="homeAccount"></div>
- </div>
+<div class="panel">
+<h2>VT ESPORTS ARENA</h2>
+<p>HỆ THỐNG QUẢN LÝ GIẢI ĐẤU FREE FIRE</p>
+<div class="row">
+<div class="stat"><strong id="teamCount">0</strong><span>ĐỘI ĐĂNG KÝ</span></div>
+<div class="stat"><strong id="matchCount">0</strong><span>TRẬN ĐẤU</span></div>
+<div class="stat"><strong id="userName">...</strong><span>THÀNH VIÊN</span></div>
+</div>
+</div>
+<div class="panel"><h2>THÔNG TIN GIẢI ĐẤU</h2><p>Chào mừng đến với CUSTOM VT.</p><p class="small">Theo dõi lịch thi đấu và bảng xếp hạng tại đây.</p></div>
 </section>
 
 <section id="board" class="page">
- <div class="panel">
-  <div class="row">
-   <h2 style="flex:2">VT BXH TỔNG</h2>
-   <button onclick="exportBoard()">XUẤT BXH</button>
-  </div>
-  <div class="table-wrap">
-   <table id="boardTable">
-    <thead>
-     <tr>
-      <th>HẠNG</th><th>LOGO</th><th>ĐỘI</th>
-      <th>TRẬN</th><th>BOOYAH</th><th>KILL</th><th>ĐIỂM</th>
-     </tr>
-    </thead>
-    <tbody id="boardBody"></tbody>
-   </table>
-  </div>
- </div>
+<div class="panel"><h2>VT BXH TỔNG</h2>
+<div class="tablewrap"><table><thead><tr><th>HẠNG</th><th>ĐỘI</th><th>KILL</th><th>ĐIỂM</th></tr></thead><tbody id="boardBody"></tbody></table></div>
+</div>
 </section>
 
-<section id="register" class="page">
- <div class="panel">
-  <h2>ĐĂNG KÝ ĐỘI THI ĐẤU</h2>
-  <div id="registerLock" class="muted">Bạn không thể đăng ký đội.</div>
-  <form id="registerForm" class="hidden">
-   <label>Tên đội</label>
-   <input id="teamName" required maxlength="35" placeholder="Tên đội">
-   <label>Tên đội trưởng</label>
-   <input id="captain" required placeholder="Tên đội trưởng">
-   <label>Danh sách tuyển thủ</label>
-   <textarea id="players" rows="4" required placeholder="Mỗi tuyển thủ một dòng"></textarea>
-   <label>Logo đội (chọn từ điện thoại)</label>
-   <input id="teamLogo" type="file" accept="image/*">
-   <button type="submit">GỬI ĐĂNG KÝ</button>
-  </form>
-  <div id="myRegistration"></div>
- </div>
+<section id="registerTeam" class="page">
+<div class="panel"><h2>ĐĂNG KÝ ĐỘI THI ĐẤU</h2>
+<input id="teamName" placeholder="Tên đội">
+<input id="captain" placeholder="Tên đội trưởng">
+<textarea id="players" placeholder="Danh sách tuyển thủ, mỗi dòng một người&#10;Ví dụ: Nguyen Van A | 123456789"></textarea>
+<input id="teamLogo" type="file" accept="image/*">
+<button onclick="registerTeam()">GỬI ĐĂNG KÝ</button>
+</div>
+<div class="panel"><h2>ĐƠN ĐĂNG KÝ CỦA TÔI</h2><div id="myTeams"></div></div>
 </section>
 
 <section id="matches" class="page">
- <div class="panel">
-  <h2>LỊCH THI ĐẤU & KẾT QUẢ</h2>
-  <div id="matchList"></div>
- </div>
+<div class="panel"><h2>LỊCH THI ĐẤU</h2><div id="matchList"></div></div>
 </section>
 
-<section id="community" class="page">
- <div class="panel">
-  <h2>VT COMMUNITY</h2>
-  <div id="communityChat" class="chatbox"></div>
-  <div class="row">
-   <input id="communityInput" placeholder="Nhập tin nhắn...">
-   <button onclick="sendChat('community')">GỬI</button>
-  </div>
- </div>
+<section id="chat" class="page">
+<div class="panel"><h2>PHÒNG CHAT CỘNG ĐỒNG</h2>
+<div id="chatBox" class="chatbox"></div>
+<input id="chatText" placeholder="Nhập tin nhắn...">
+<button onclick="sendChat()">GỬI TIN NHẮN</button>
+</div>
 </section>
 
 <section id="news" class="page">
- <div class="panel">
-  <h2>VT NEWS - THÔNG BÁO</h2>
-  <p class="small">Chỉ Admin/BTC được gửi thông báo. Thành viên chỉ được xem.</p>
-  <div id="newsChat" class="chatbox"></div>
-  <div id="newsSend" class="hidden">
-   <input id="newsInput" placeholder="Nội dung thông báo...">
-   <button onclick="sendChat('news')">ĐĂNG THÔNG BÁO</button>
-  </div>
- </div>
+<div class="panel"><h2>VT NEWS</h2><div id="newsBox"></div></div>
+<div class="panel hidden" id="newsAdmin">
+<textarea id="newsText" placeholder="Nội dung thông báo"></textarea>
+<button onclick="sendNews()">ĐĂNG THÔNG BÁO</button>
+</div>
 </section>
 
 <section id="private" class="page">
- <div class="panel">
-  <h2>VT PRIVATE <span class="tag">KHU VỰC RIÊNG TƯ</span></h2>
-  <div id="privateDenied" class="muted">Bạn chưa được Admin duyệt vào VT PRIVATE.</div>
-
-  <div id="privateContent" class="hidden">
-   <div id="privateChat" class="chatbox"></div>
-   <div id="privateSend" class="hidden">
-    <input id="privateInput" placeholder="Tin nhắn từ BTC...">
-    <button onclick="sendChat('private')">GỬI</button>
-   </div>
-
-   <div id="privateAdmin" class="hidden">
-    <hr style="border-color:#263b59;margin:20px 0">
-    <h3>QUẢN LÝ THÀNH VIÊN VT PRIVATE</h3>
-    <button onclick="toggleAddMembers()">+ THÊM THÀNH VIÊN</button>
-
-    <div id="addMembersBox" class="hidden">
-     <input id="userSearch" placeholder="Tìm tên hoặc email..." oninput="filterUsers()">
-     <div id="userChoices"></div>
-     <button onclick="approveSelected()">DUYỆT THÀNH VIÊN ĐÃ CHỌN</button>
-    </div>
-
-    <h3>THÀNH VIÊN ĐÃ ĐƯỢC DUYỆT</h3>
-    <div id="privateMembersList"></div>
-   </div>
-  </div>
- </div>
-</section>
-
-<section id="room" class="page">
- <div class="panel">
-  <h2>THÔNG TIN PHÒNG THI ĐẤU</h2>
-  <div id="roomDenied">Khu vực này chỉ dành cho Admin và thành viên VT PRIVATE đã được duyệt.</div>
-  <div id="roomContent" class="hidden">
-   <div class="stat">
-    <span class="muted">ID PHÒNG</span>
-    <h3 id="roomId">Chưa có</h3>
-   </div>
-   <div class="stat">
-    <span class="muted">MẬT KHẨU</span>
-    <h3 id="roomPassword">Chưa có</h3>
-   </div>
-   <div id="roomAdminEdit" class="hidden">
-    <h3>CẬP NHẬT THÔNG TIN PHÒNG</h3>
-    <input id="editRoomId" placeholder="ID phòng">
-    <input id="editRoomPassword" placeholder="Mật khẩu phòng">
-    <button onclick="saveRoom()">LƯU THÔNG TIN</button>
-   </div>
-  </div>
- </div>
-</section>
-
-<section id="account" class="page">
- <div class="panel">
-  <h2>TÀI KHOẢN CUSTOM VT</h2>
-  <div id="authForms" class="hidden"></div>
-  <div id="signedIn">
-   <p id="accountInfo"></p>
-   <button class="danger" onclick="logout()">ĐĂNG XUẤT</button>
-  </div>
- </div>
+<div class="panel"><h2>VT PRIVATE</h2>
+<p>Phòng riêng chỉ dành cho thành viên được Admin duyệt.</p>
+<div id="privateBox" class="chatbox"></div>
+<div id="privateInput" class="hidden">
+<input id="privateText" placeholder="Tin nhắn riêng">
+<button onclick="sendPrivate()">GỬI</button>
+</div>
+</div>
 </section>
 
 <section id="admin" class="page">
- <div class="panel">
-  <h2>ADMIN CONTROL</h2>
-  <p class="small">Chỉ tài khoản Admin được phép sử dụng khu vực này.</p>
-  <div id="adminDenied">Bạn không có quyền truy cập.</div>
-
-  <div id="adminContent" class="hidden">
-   <h3>ĐƠN ĐĂNG KÝ ĐỘI</h3>
-   <div id="pendingList"></div>
-
-   <hr style="border-color:#263b59">
-   <h3>QUẢN LÝ ĐỘI ĐÃ DUYỆT</h3>
-   <div id="adminTeams"></div>
-
-   <hr style="border-color:#263b59">
-   <h3>TẠO TRẬN / NHẬP KẾT QUẢ</h3>
-   <input id="matchTitle" placeholder="Tên trận / vòng đấu">
-   <input id="matchDate" type="datetime-local">
-   <button onclick="createMatch()">TẠO TRẬN</button>
-   <div id="adminMatches"></div>
-
-   <hr style="border-color:#263b59">
-   <h3>QUẢN LÝ TÀI KHOẢN / KICK</h3>
-   <input id="accountSearch" placeholder="Tìm tài khoản..." oninput="filterAccounts()">
-   <div id="accountList"></div>
-  </div>
- </div>
+<div class="panel"><h2>QUẢN TRỊ CUSTOM VT</h2>
+<h3>Tạo lịch thi đấu</h3>
+<input id="matchTitle" placeholder="Tên trận">
+<input id="matchDate" type="datetime-local">
+<button onclick="createMatch()">TẠO TRẬN</button>
+</div>
+<div class="panel"><h2>NHẬP KẾT QUẢ</h2>
+<input id="resultMatch" placeholder="ID trận đấu">
+<input id="resultTeam" placeholder="Tên đội">
+<input id="resultPlace" type="number" min="1" max="12" placeholder="Thứ hạng">
+<input id="resultKills" type="number" min="0" placeholder="Số Kill">
+<button onclick="saveResult()">LƯU KẾT QUẢ</button>
+</div>
+<div class="panel"><h2>DUYỆT ĐĂNG KÝ ĐỘI</h2><div id="pendingTeams"></div></div>
+<div class="panel"><h2>QUẢN LÝ THÀNH VIÊN</h2><div id="usersList"></div></div>
 </section>
-
 </main>
-
-<footer>CUSTOM VT • FREE FIRE ESPORTS</footer>
-<div id="toast"></div>
+<footer>CUSTOM VT ESPORTS • VT BXH TỔNG</footer>
 </div>
 
 <script type="module">
-
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
 import {
- getAuth,
- createUserWithEmailAndPassword,
- signInWithEmailAndPassword,
- sendPasswordResetEmail,
- signOut,
- onAuthStateChanged
+ getAuth,onAuthStateChanged,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,sendPasswordResetEmail,signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
 import {
- getFirestore,
- collection,
- doc,
- setDoc,
- addDoc,
- getDoc,
- getDocs,
- updateDoc,
- deleteDoc,
- query,
- where,
- orderBy,
- onSnapshot,
- serverTimestamp
+ getFirestore,collection,doc,getDoc,getDocs,addDoc,
+ setDoc,updateDoc,query,where,onSnapshot,serverTimestamp,
+ orderBy,limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
 import {
- getStorage,
- ref,
- uploadBytes,
- getDownloadURL
+ getStorage,ref,uploadBytes,getDownloadURL
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
-
-/* FIREBASE CONFIG */
-const firebaseConfig = {
+const firebaseConfig={
  apiKey:"AIzaSyCSHKkNaZHFxIqhwHftdu9mNlc0zV0suo4",
  authDomain:"custom-vt-3e972.firebaseapp.com",
  projectId:"custom-vt-3e972",
- storageBucket:"custom-vt-3e972.firebasestorage.app",
- messagingSenderId:"905530933823",
- appId:"1:905530933823:web:2887001c69279363af2e8a",
- measurementId:"G-14W8QXMCRQ"
+ storageBucket:"custom-vt-3e972.appspot.com",
+ messagingSenderId:"YOUR_SENDER_ID",
+ appId:"YOUR_APP_ID"
 };
 
+const appFirebase=initializeApp(firebaseConfig);
+const auth=getAuth(appFirebase);
+const db=getFirestore(appFirebase);
+const storage=getStorage(appFirebase);
 const ADMIN_UID="lZStaAbMUGavBlPVRaUNkLeG9sc2";
 
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-const storage=getStorage(app);
-
-let user=null;
-let isAdmin=false;
-let isPrivate=false;
-let kicked=false;
-
-let teams=[];
-let matches=[];
-let allUsers=[];
-let selectedUsers=new Set();
-let unsubscribers=[];
-let authReady=false;
+let currentUser=null,profile={},role="member";
+let teams=[],matches=[],unsubs=[];
 
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isAdmin=()=>currentUser?.uid===ADMIN_UID;
+const isStaff=()=>isAdmin()||role==="manager";
 
+window.showRegister=()=>{$("login").classList.add("hidden");$("register").classList.remove("hidden");$("message").textContent=""};
+window.showLogin=()=>{$("register").classList.add("hidden");$("login").classList.remove("hidden");$("message").textContent=""};
 
-/* THÔNG BÁO */
-function toast(s){
- $("toast").textContent=s;
- $("toast").style.display="block";
- setTimeout(()=>$("toast").style.display="none",3500);
-}
-
-function gateMessage(s){
- $("gateMessage").textContent=s;
-}
+window.login=async()=>{
+ try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value)}
+ catch(e){$("message").textContent=errorText(e)}
+};
+window.signup=async()=>{
+ try{
+  const name=$("regName").value.trim();
+  if(!name)throw Error("Vui lòng nhập tên hiển thị");
+  const cred=await createUserWithEmailAndPassword(auth,$("regEmail").value,$("regPassword").value);
+  await setDoc(doc(db,"users",cred.user.uid),{name,email:cred.user.email,role:"member",createdAt:serverTimestamp()});
+ }catch(e){$("message").textContent=errorText(e)}
+};
+window.resetPassword=async()=>{
+ try{
+  const email=$("email").value.trim();
+  if(!email)throw Error("Nhập email trước khi đặt lại mật khẩu");
+  await sendPasswordResetEmail(auth,email);
+  $("message").textContent="Đã gửi email đặt lại mật khẩu.";
+ }catch(e){$("message").textContent=errorText(e)}
+};
+window.logout=()=>signOut(auth);
 
 function errorText(e){
- const code=e.code||"";
- const messages={
-  "auth/email-already-in-use":"Email này đã được sử dụng.",
-  "auth/invalid-email":"Email không hợp lệ.",
-  "auth/weak-password":"Mật khẩu phải có ít nhất 6 ký tự.",
-  "auth/invalid-credential":"Email hoặc mật khẩu không đúng.",
-  "auth/user-not-found":"Không tìm thấy tài khoản.",
-  "auth/wrong-password":"Mật khẩu không đúng.",
-  "auth/operation-not-allowed":"Firebase chưa bật đăng nhập Email/Password.",
-  "auth/network-request-failed":"Lỗi mạng. Hãy kiểm tra kết nối.",
-  "permission-denied":"Firebase chưa cấp quyền. Hãy kiểm tra Firestore Rules."
- };
- return messages[code]||e.message||"Có lỗi xảy ra.";
-}
-
-function esc(s=""){
- return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
-}
-
-
-/* CHUYỂN TAB ĐĂNG NHẬP / ĐĂNG KÝ */
-function showGateTab(tab){
- const login=tab==="login";
- $("tabLogin").classList.toggle("selected",login);
- $("tabSignup").classList.toggle("selected",!login);
- $("gateLoginForm").classList.toggle("active",login);
- $("gateSignupForm").classList.toggle("active",!login);
- gateMessage("");
-}
-
-$("tabLogin").onclick=()=>showGateTab("login");
-$("tabSignup").onclick=()=>showGateTab("signup");
-
-
-/* ĐĂNG NHẬP */
-async function login(emailValue,passwordValue){
- const email=(emailValue||$("gateLoginEmail").value).trim();
- const password=passwordValue||$("gateLoginPassword").value;
-
- if(!email||!password){
-  gateMessage("Vui lòng nhập email và mật khẩu.");
-  return;
- }
-
- try{
-  gateMessage("Đang đăng nhập...");
-  await signInWithEmailAndPassword(auth,email,password);
-  gateMessage("");
- }catch(e){
-  gateMessage(errorText(e));
- }
-}
-
-
-/* TẠO TÀI KHOẢN */
-async function signup(){
- const name=$("gateSignupName").value.trim();
- const email=$("gateSignupEmail").value.trim();
- const pass=$("gateSignupPassword").value;
-
- if(!name||!email||!pass){
-  gateMessage("Vui lòng nhập đầy đủ thông tin.");
-  return;
- }
-
- if(pass.length<6){
-  gateMessage("Mật khẩu phải có ít nhất 6 ký tự.");
-  return;
- }
-
- try{
-  gateMessage("Đang tạo tài khoản...");
-
-  const cred=await createUserWithEmailAndPassword(auth,email,pass);
-
-  await setDoc(doc(db,"users",cred.user.uid),{
-   uid:cred.user.uid,
-   name:name,
-   email:email,
-   createdAt:serverTimestamp()
-  });
-
-  $("gateSignupForm").reset();
-  gateMessage("Tạo tài khoản thành công!");
- }catch(e){
-  gateMessage(errorText(e));
- }
-}
-
-
-/* QUÊN MẬT KHẨU */
-async function resetPassword(){
- const email=$("gateLoginEmail").value.trim();
-
- if(!email){
-  gateMessage("Hãy nhập email trước khi đặt lại mật khẩu.");
-  return;
- }
-
- try{
-  await sendPasswordResetEmail(auth,email);
-  gateMessage("Đã gửi email đặt lại mật khẩu. Hãy kiểm tra hộp thư.");
- }catch(e){
-  gateMessage(errorText(e));
- }
-}
-
-$("gateLoginForm").addEventListener("submit",e=>{
- e.preventDefault();
- login();
-});
-
-$("gateSignupForm").addEventListener("submit",e=>{
- e.preventDefault();
- signup();
-});
-
-$("gateReset").onclick=resetPassword;
-
-
-/* ĐĂNG XUẤT */
-async function logout(){
- try{
-  await signOut(auth);
-  toast("Đã đăng xuất.");
- }catch(e){
-  toast(errorText(e));
- }
-}
-
-window.login=login;
-window.signup=signup;
-window.logout=logout;
-window.resetPassword=resetPassword;
-
-
-/* CHUYỂN TRANG */
-function page(name){
- if(!user)return;
-
- if(name==="admin"&&!isAdmin){
-  toast("Bạn không có quyền Admin.");
-  return;
- }
-
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- $(name).classList.add("active");
-
- document.querySelectorAll("nav button").forEach(x=>{
-  x.classList.toggle("active",x.dataset.page===name);
- });
-
- if(name==="room")loadRoomInfo();
- if(name==="private")loadPrivateMembers();
-}
-
-document.querySelectorAll("nav button[data-page]").forEach(b=>{
- b.onclick=()=>page(b.dataset.page);
-});
-
-
-/* QUẢN LÝ LISTENER */
-function clearListeners(){
- unsubscribers.forEach(fn=>fn());
- unsubscribers=[];
-}
-
-function listen(reference,callback){
- const stop=onSnapshot(reference,callback,e=>{
-  toast("Lỗi tải dữ liệu: "+errorText(e));
- });
- unsubscribers.push(stop);
-}
-
-
-/* KIỂM TRA TRẠNG THÁI TÀI KHOẢN */
-async function loadStatus(){
- if(!user)return;
-
- isAdmin=user.uid===ADMIN_UID;
-
- const [u,k,p]=await Promise.all([
-  getDoc(doc(db,"users",user.uid)),
-  getDoc(doc(db,"kickedUsers",user.uid)),
-  getDoc(doc(db,"privateMembers",user.uid))
- ]);
-
- kicked=k.exists()&&k.data().kicked===true;
-
- isPrivate=isAdmin||(
-  !kicked&&
-  p.exists()&&
-  p.data().approved===true
- );
-
- $("adminNav").classList.toggle("hidden",!isAdmin);
-
- $("homeAccount").textContent=
-  (u.exists()?u.data().name:user.email)+
-  (isAdmin?" • ADMIN":isPrivate?" • VT PRIVATE":"");
-
- $("registerForm").classList.toggle("hidden",!user||kicked);
- $("registerLock").classList.toggle("hidden",!!user&&!kicked);
-
- $("signedIn").classList.remove("hidden");
- $("accountInfo").textContent=
-  (u.exists()?u.data().name:user.email)+
-  " • "+user.email+
-  (isAdmin?" • ADMIN":"");
-
- $("newsSend").classList.toggle("hidden",!isAdmin);
-
- $("privateDenied").classList.toggle("hidden",isPrivate);
- $("privateContent").classList.toggle("hidden",!isPrivate);
- $("privateSend").classList.toggle("hidden",!isAdmin);
- $("privateAdmin").classList.toggle("hidden",!isAdmin);
-
- $("roomAdminEdit").classList.toggle("hidden",!isAdmin);
-
- $("adminDenied").classList.toggle("hidden",isAdmin);
- $("adminContent").classList.toggle("hidden",!isAdmin);
-
- if(kicked){
-  toast("Tài khoản đã bị Admin khóa quyền chat.");
- }
-
- if(isAdmin){
-  await loadAdmin();
- }
-
- await loadRoomInfo();
-}
-
-
-/* LẮNG NGHE DỮ LIỆU */
-function loadPublicData(){
-
- listen(collection(db,"teams"),snap=>{
-  teams=snap.docs.map(d=>({id:d.id,...d.data()}));
-  renderBoard();
-  $("homeTeams").textContent=teams.length;
- });
-
- listen(query(
-  collection(db,"matches"),
-  orderBy("createdAt","desc")
- ),snap=>{
-  matches=snap.docs.map(d=>({id:d.id,...d.data()}));
-  renderMatches();
-  $("homeMatches").textContent=matches.length;
-  if(isAdmin)renderAdminMatches();
- });
-
- /* CHỈ ADMIN ĐƯỢC ĐỌC TOÀN BỘ USERS */
- if(isAdmin){
-  listen(collection(db,"users"),snap=>{
-   $("homeUsers").textContent=snap.size;
-  });
- }
-
- /* CHAT CHỈ TẢI KHI ĐÃ ĐĂNG NHẬP */
- if(user&&!kicked){
-
-  listen(query(
-   collection(db,"chats","community","messages"),
-   orderBy("createdAt","asc")
-  ),s=>renderChat("community",s));
-
-  listen(query(
-   collection(db,"chats","news","messages"),
-   orderBy("createdAt","asc")
-  ),s=>renderChat("news",s));
-
-  listen(query(
-   collection(db,"registrations"),
-   where("userId","==",user.uid)
-  ),s=>renderMyRegistration(s));
- }
-
- if(user&&isPrivate){
-  listen(query(
-   collection(db,"privateChat","messages","items"),
-   orderBy("createdAt","asc")
-  ),s=>renderChat("private",s));
- }
-}
-
-
-/* THEO DÕI ĐĂNG NHẬP */
-onAuthStateChanged(auth,async u=>{
-
- clearListeners();
-
- user=u;
- isAdmin=false;
- isPrivate=false;
- kicked=false;
-
- if(u){
-
-  try{
-   await loadStatus();
-
-   $("loginGate").classList.add("hidden");
-   $("siteShell").hidden=false;
-
-   loadPublicData();
-
-   authReady=true;
-
-  }catch(e){
-
-   toast("Không thể tải tài khoản: "+errorText(e));
-   $("siteShell").hidden=true;
-   $("loginGate").classList.remove("hidden");
-   await signOut(auth);
-  }
-
- }else{
-
-  $("siteShell").hidden=true;
-  $("loginGate").classList.remove("hidden");
-
-  $("adminNav").classList.add("hidden");
-  $("registerForm").classList.add("hidden");
-  $("registerLock").classList.remove("hidden");
-
-  $("privateContent").classList.add("hidden");
-  $("privateDenied").classList.remove("hidden");
-
-  $("roomContent").classList.add("hidden");
-  $("roomDenied").classList.remove("hidden");
-
-  $("homeAccount").textContent="Bạn chưa đăng nhập.";
-
-  authReady=true;
- }
-});
-
-
-/* ĐIỂM XẾP HẠNG */
-function placementPoints(place){
  const map={
-  1:12,2:9,3:8,4:7,5:6,6:5,
-  7:4,8:3,9:2,10:1,11:0,12:0
+ "auth/email-already-in-use":"Email đã được sử dụng.",
+ "auth/invalid-email":"Email không hợp lệ.",
+ "auth/weak-password":"Mật khẩu cần ít nhất 6 ký tự.",
+ "auth/invalid-credential":"Email hoặc mật khẩu không đúng.",
+ "permission-denied":"Không có quyền truy cập. Kiểm tra Firestore Rules."
  };
- return map[Number(place)]??0;
+ return map[e.code]||e.message||"Có lỗi xảy ra.";
 }
+function toast(t){alert(t)}
 
-function calcTeam(t){
- const played=matches.filter(m=>
-  (m.results||[]).some(r=>r.teamId===t.id)
- );
-
- let kills=0;
- let booyah=0;
- let points=0;
-
- played.forEach(m=>{
-  (m.results||[])
-   .filter(r=>r.teamId===t.id)
-   .forEach(r=>{
-    const place=Number(r.place)||12;
-    const k=Number(r.kills)||0;
-
-    kills+=k;
-    if(place===1)booyah++;
-
-    points+=placementPoints(place)+k;
-   });
- });
-
- return {played:played.length,kills,booyah,points};
-}
-
-
-/* HIỂN THỊ BXH */
-function renderBoard(){
-
- const sorted=teams
-  .filter(t=>t.status==="approved")
-  .map(t=>({...t,stats:calcTeam(t)}))
-  .sort((a,b)=>
-   b.stats.points-a.stats.points||
-   b.stats.kills-a.stats.kills
-  );
-
- $("boardBody").innerHTML=sorted.map((t,i)=>`
-  <tr>
-   <td class="${i===0?"rank1":i===1?"rank2":i===2?"rank3":""}">${i+1}</td>
-   <td>${t.logo?`<img class="teamlogo" src="${esc(t.logo)}">`:"—"}</td>
-   <td><b>${esc(t.name)}</b></td>
-   <td>${t.stats.played}</td>
-   <td>${t.stats.booyah}</td>
-   <td>${t.stats.kills}</td>
-   <td><b>${t.stats.points}</b></td>
-  </tr>
- `).join("")||
- "<tr><td colspan='7'>Chưa có đội được duyệt.</td></tr>";
-}
-
-
-/* LỊCH THI ĐẤU */
-function renderMatches(){
- $("matchList").innerHTML=matches.map(m=>`
-  <div class="stat">
-   <h3>${esc(m.title||"Trận đấu")}</h3>
-   <p class="small">${esc(m.date||"Chưa có lịch")}</p>
-   ${(m.results||[]).length?
-    `<p>Đã cập nhật kết quả (${m.results.length} đội)</p>`:
-    `<p class="muted">Chưa có kết quả.</p>`
-   }
-  </div>
- `).join("")||"Chưa có trận đấu.";
-}
-
-
-/* XUẤT BXH */
-async function exportBoard(){
- const table=$("boardTable");
-
- const html=`
-  <html>
-  <body>
-   <h1 style="text-align:center">CUSTOM VT - BXH TỔNG</h1>
-   ${table.outerHTML}
-  </body>
-  </html>
- `;
-
- const blob=new Blob([html],{
-  type:"application/vnd.ms-excel"
- });
-
- const a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
- a.download="CUSTOM-VT-BXH.xls";
- a.click();
-
- URL.revokeObjectURL(a.href);
-}
-
-window.exportBoard=exportBoard;
-
-
-/* ĐĂNG KÝ ĐỘI */
-$("registerForm").addEventListener("submit",async e=>{
-
- e.preventDefault();
-
- if(!user||kicked){
-  return toast("Bạn không thể đăng ký.");
- }
-
- try{
-
-  const name=$("teamName").value.trim();
-  const captain=$("captain").value.trim();
-  const players=$("players").value.trim();
-
-  if(!name||!captain||!players){
-   return toast("Vui lòng điền đủ thông tin.");
-  }
-
-  const old=await getDocs(query(
-   collection(db,"registrations"),
-   where("userId","==",user.uid),
-   where("status","==","pending")
-  ));
-
-  if(!old.empty){
-   return toast("Bạn đang có đơn đăng ký chờ duyệt.");
-  }
-
-  let logo="";
-
-  const file=$("teamLogo").files[0];
-
-  if(file){
-
-   if(!file.type.startsWith("image/")||file.size>5*1024*1024){
-    return toast("Logo phải là ảnh và không quá 5MB.");
-   }
-
-   const path=`team-logos/${user.uid}/${Date.now()}-${file.name}`;
-   const r=ref(storage,path);
-
-   await uploadBytes(r,file);
-   logo=await getDownloadURL(r);
-  }
-
-  await addDoc(collection(db,"registrations"),{
-   userId:user.uid,
-   email:user.email,
-   teamName:name,
-   captain:captain,
-   players:players.split("\n").map(x=>x.trim()).filter(Boolean),
-   logo:logo,
-   status:"pending",
-   createdAt:serverTimestamp()
-  });
-
-  toast("Đã gửi đơn đăng ký!");
-  $("registerForm").reset();
-
- }catch(e){
-  toast(errorText(e));
- }
+window.page=(id,btn)=>{
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button[data-page]").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+};
+document.querySelectorAll("nav button[onclick^='page']").forEach(b=>{
+ const match=b.getAttribute("onclick").match(/page\('([^']+)'/);
+ if(match)b.dataset.page=match[1];
 });
 
-
-function renderMyRegistration(s){
- $("myRegistration").innerHTML=s.docs.map(d=>{
-  const x=d.data();
-
-  return `
-   <div class="stat">
-    Đội: <b>${esc(x.teamName)}</b>
-    — Trạng thái: <b>${esc(x.status)}</b>
-   </div>
-  `;
- }).join("");
-}
-
-
-/* CHAT */
-function renderChat(room,snap){
-
- const target=
-  room==="community"?"communityChat":
-  room==="news"?"newsChat":
-  "privateChat";
-
- if(room==="private"&&!isPrivate)return;
-
- $(target).innerHTML=snap.docs.map(d=>{
-
-  const m=d.data();
-
-  const canDelete=
-   isAdmin||
-   (room==="community"&&user&&m.uid===user.uid);
-
-  return `
-   <div class="msg">
-    <b>${esc(m.name||"Thành viên")}</b>:
-    ${esc(m.text||"")}
-    <small>
-     ${m.createdAt?.toDate?
-      m.createdAt.toDate().toLocaleString("vi-VN"):""}
-     ${
-      canDelete?
-      `<button class="danger" onclick="deleteMessage('${room}','${d.id}')">XÓA</button>`:
-      ""
-     }
-    </small>
-   </div>
-  `;
-
- }).join("");
-
- $(target).scrollTop=$(target).scrollHeight;
-}
-
-
-async function sendChat(room){
-
- if(!user||kicked){
-  return toast("Bạn cần đăng nhập và không bị khóa.");
+onAuthStateChanged(auth,async user=>{
+ unsubs.forEach(fn=>fn());unsubs=[];
+ currentUser=user;
+ if(!user){
+  $("gate").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
  }
-
- if(room!=="community"&&!isAdmin){
-  return toast("Chỉ Admin/BTC được gửi tin ở phòng này.");
- }
-
- if(room==="private"&&!isPrivate){
-  return toast("Bạn không có quyền truy cập.");
- }
-
- const input=$(room+"Input");
- const textValue=input.value.trim();
-
- if(!textValue)return;
-
  try{
+  const snap=await getDoc(doc(db,"users",user.uid));
+  profile=snap.exists()?snap.data():{name:user.email};
+  if(!snap.exists())await setDoc(doc(db,"users",user.uid),{name:user.email.split("@")[0],email:user.email,role:"member"});
+  role=isAdmin()?"admin":(profile.role||"member");
+  $("gate").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("userName").textContent=profile.name||user.email;
+  $("adminNav").classList.toggle("hidden",!isStaff());
+  $("newsAdmin").classList.toggle("hidden",!isStaff());
+  $("privateInput").classList.toggle("hidden",!isStaff());
+  startListeners();
+ }catch(e){toast(errorText(e))}
+});
 
-  const u=await getDoc(doc(db,"users",user.uid));
-
-  await addDoc(
-   room==="private"?
-    collection(db,"privateChat","messages","items"):
-    collection(db,"chats",room,"messages"),
-   {
-    uid:user.uid,
-    name:u.exists()?u.data().name:user.email,
-    text:textValue,
-    createdAt:serverTimestamp()
-   }
-  );
-
-  input.value="";
-
- }catch(e){
-  toast(errorText(e));
- }
+function startListeners(){
+ const a=onSnapshot(collection(db,"teams"),s=>{
+  teams=s.docs.map(d=>({id:d.id,...d.data()}));renderTeams();
+ });
+ const b=onSnapshot(collection(db,"matches"),s=>{
+  matches=s.docs.map(d=>({id:d.id,...d.data()}));renderMatches();renderBoard();
+ });
+ const c=onSnapshot(query(collection(db,"chats","community","messages"),orderBy("createdAt"),limit(100)),s=>{
+  $("chatBox").innerHTML=s.docs.map(d=>chatHTML(d.data())).join("");
+  $("chatBox").scrollTop=$("chatBox").scrollHeight;
+ });
+ const d=onSnapshot(query(collection(db,"chats","news","messages"),orderBy("createdAt","desc"),limit(50)),s=>{
+  $("newsBox").innerHTML=s.docs.map(x=>`<div class="msg">${esc(x.data().text)}<small>${esc(x.data().name||"CUSTOM VT")}</small></div>`).join("");
+ });
+ unsubs.push(a,b,c,d);
+ loadPrivate();
+ if(isStaff())loadAdmin();
 }
 
-window.sendChat=sendChat;
+function chatHTML(m){
+ const r=m.role||"member";
+ const tag=r==="admin"?'<span class="badge adminbadge">ADMIN</span>':r==="manager"?'<span class="badge">MANAGER</span>':"";
+ return `<div class="msg"><b>${esc(m.name||"Thành viên")}</b> ${tag}<div>${esc(m.text)}</div></div>`;
+}
 
-window.deleteMessage=async(room,id)=>{
-
+window.sendChat=async()=>{
+ const text=$("chatText").value.trim();if(!text)return;
  try{
-
-  if(!user||kicked)return;
-
-  if(room==="private"&&!isAdmin)return;
-
-  await deleteDoc(
-   room==="private"?
-    doc(db,"privateChat","messages","items",id):
-    doc(db,"chats",room,"messages",id)
-  );
-
-  toast("Đã xóa tin nhắn.");
-
- }catch(e){
-  toast(errorText(e));
- }
+  await addDoc(collection(db,"chats","community","messages"),{
+   uid:currentUser.uid,name:profile.name||currentUser.email,
+   role:role,text,createdAt:serverTimestamp()
+  });
+  $("chatText").value="";
+ }catch(e){toast(errorText(e))}
 };
 
-
-/* THÔNG TIN PHÒNG */
-async function loadRoomInfo(){
-
- $("roomContent").classList.add("hidden");
- $("roomDenied").classList.remove("hidden");
-
- if(!user||kicked)return;
-
+window.sendNews=async()=>{
+ if(!isStaff())return toast("Không có quyền.");
+ const text=$("newsText").value.trim();if(!text)return;
  try{
+  await addDoc(collection(db,"chats","news","messages"),{
+   uid:currentUser.uid,name:profile.name||"CUSTOM VT",
+   role,text,createdAt:serverTimestamp()
+  });
+  $("newsText").value="";
+ }catch(e){toast(errorText(e))}
+};
 
-  if(!isAdmin){
-
-   const p=await getDoc(doc(db,"privateMembers",user.uid));
-
-   if(!p.exists()||p.data().approved!==true)return;
+async function loadPrivate(){
+ try{
+  const access=await getDoc(doc(db,"privateMembers",currentUser.uid));
+  if(!isAdmin()&&!(access.exists()&&access.data().approved===true)){
+   $("privateBox").innerHTML="Bạn chưa được duyệt vào phòng riêng.";
+   return;
   }
-
-  const s=await getDoc(doc(db,"settings","room"));
-
-  if(!s.exists())return;
-
-  const r=s.data();
-
-  $("roomId").textContent=r.roomId||"Chưa có";
-  $("roomPassword").textContent=r.password||"Chưa có";
-
-  $("editRoomId").value=r.roomId||"";
-  $("editRoomPassword").value=r.password||"";
-
-  $("roomContent").classList.remove("hidden");
-  $("roomDenied").classList.add("hidden");
-
- }catch(e){
-  toast("Không thể tải thông tin phòng: "+errorText(e));
- }
-}
-
-window.saveRoom=async()=>{
-
- if(!isAdmin)return toast("Không có quyền.");
-
- try{
-
-  await setDoc(doc(db,"settings","room"),{
-   roomId:$("editRoomId").value.trim(),
-   password:$("editRoomPassword").value.trim(),
-   updatedAt:serverTimestamp()
+  const q=query(collection(db,"privateChat","messages","items"),orderBy("createdAt"),limit(100));
+  const unsub=onSnapshot(q,s=>{
+   $("privateBox").innerHTML=s.docs.map(d=>chatHTML(d.data())).join("");
+   $("privateBox").scrollTop=$("privateBox").scrollHeight;
   });
-
-  toast("Đã cập nhật thông tin phòng.");
-  loadRoomInfo();
-
- }catch(e){
-  toast(errorText(e));
- }
-};
-
-
-/* QUẢN LÝ THÀNH VIÊN PRIVATE */
-window.toggleAddMembers=()=>{
- $("addMembersBox").classList.toggle("hidden");
-
- if(!$("addMembersBox").classList.contains("hidden")){
-  loadUsersForPrivate();
- }
-};
-
-async function loadUsersForPrivate(){
-
- if(!isAdmin)return;
-
- try{
-
-  const [us,ps]=await Promise.all([
-   getDocs(collection(db,"users")),
-   getDocs(collection(db,"privateMembers"))
-  ]);
-
-  const approved=new Set(
-   ps.docs
-    .filter(d=>d.data().approved===true)
-    .map(d=>d.id)
-  );
-
-  allUsers=us.docs.map(d=>({
-   uid:d.id,
-   ...d.data(),
-   already:approved.has(d.id)
-  }));
-
-  renderUserChoices();
-
- }catch(e){
-  toast(errorText(e));
- }
+  unsubs.push(unsub);
+ }catch(e){$("privateBox").textContent=errorText(e)}
 }
 
-function renderUserChoices(){
-
- const term=($("userSearch").value||"").toLowerCase();
-
- $("userChoices").innerHTML=allUsers
-  .filter(u=>
-   !u.already&&
-   (
-    (u.name||"").toLowerCase().includes(term)||
-    (u.email||"").toLowerCase().includes(term)
-   )
-  )
-  .map(u=>`
-   <label class="member">
-    <span>
-     <input
-      style="width:auto"
-      type="checkbox"
-      ${selectedUsers.has(u.uid)?"checked":""}
-      onchange="selectPrivateUser('${u.uid}',this.checked)"
-     >
-     ${esc(u.name||"Chưa có tên")}
-     <small>${esc(u.email||"")}</small>
-    </span>
-   </label>
-  `)
-  .join("")||"<p class='muted'>Không còn tài khoản phù hợp.</p>";
-}
-
-window.filterUsers=renderUserChoices;
-
-window.selectPrivateUser=(uid,on)=>{
- if(on)selectedUsers.add(uid);
- else selectedUsers.delete(uid);
+window.sendPrivate=async()=>{
+ if(!isStaff())return toast("Chỉ quản lý được gửi tin.");
+ const text=$("privateText").value.trim();if(!text)return;
+ try{
+  await addDoc(collection(db,"privateChat","messages","items"),{
+   uid:currentUser.uid,name:profile.name||"Quản lý",
+   role,text,createdAt:serverTimestamp()
+  });
+  $("privateText").value="";
+ }catch(e){toast(errorText(e))}
 };
 
-window.approveSelected=async()=>{
-
- if(!isAdmin||!selectedUsers.size){
-  return toast("Chọn ít nhất một tài khoản.");
- }
-
+function renderTeams(){
+ $("teamCount").textContent=teams.length;
+ $("myTeams").innerHTML=teams.filter(t=>t.userId===currentUser.uid).map(t=>
+ `<div class="msg"><b>${esc(t.teamName)}</b><small>${esc(t.status||"pending")}</small></div>`
+ ).join("")||"Bạn chưa có đội.";
+}
+window.registerTeam=async()=>{
+ const name=$("teamName").value.trim(),captain=$("captain").value.trim();
+ const players=$("players").value.split("\n").map(x=>x.trim()).filter(Boolean);
+ if(!name||!captain||!players.length)return toast("Nhập đầy đủ thông tin.");
  try{
-
-  for(const uid of selectedUsers){
-
-   const u=allUsers.find(x=>x.uid===uid);
-
-   await setDoc(doc(db,"privateMembers",uid),{
-    approved:true,
-    approvedBy:user.uid,
-    approvedAt:serverTimestamp(),
-    name:u?.name||"",
-    email:u?.email||""
-   });
+  const old=await getDocs(query(collection(db,"registrations"),where("userId","==",currentUser.uid),where("status","==","pending")));
+  if(!old.empty)return toast("Bạn đang có đơn chờ duyệt.");
+  let logo="";
+  const file=$("teamLogo").files[0];
+  if(file){
+   if(!file.type.startsWith("image/"))return toast("File phải là hình ảnh.");
+   if(file.size>5*1024*1024)return toast("Logo tối đa 5MB.");
+   try{
+    const fr=ref(storage,`team-logos/${currentUser.uid}/${Date.now()}-${file.name}`);
+    await uploadBytes(fr,file,{contentType:file.type});
+    logo=await getDownloadURL(fr);
+   }catch(e){console.error(e);toast("Không tải được logo. Đơn vẫn sẽ gửi không kèm logo.")}
   }
-
-  selectedUsers.clear();
-
-  toast("Đã duyệt thành viên VT PRIVATE.");
-
-  await loadUsersForPrivate();
-  loadPrivateMembers();
-
- }catch(e){
-  toast(errorText(e));
- }
+  await addDoc(collection(db,"registrations"),{
+   userId:currentUser.uid,teamName:name,captain,players,logo,
+   status:"pending",createdAt:serverTimestamp()
+  });
+  $("teamName").value=$("captain").value=$("players").value="";
+  $("teamLogo").value="";
+  toast("Đã gửi đăng ký đội.");
+ }catch(e){toast(errorText(e))}
 };
 
-
-async function loadPrivateMembers(){
-
- if(!isAdmin)return;
-
- try{
-
-  const s=await getDocs(collection(db,"privateMembers"));
-
-  $("privateMembersList").innerHTML=s.docs
-   .filter(d=>d.data().approved===true)
-   .map(d=>`
-    <div class="member">
-     <span>
-      ${esc(d.data().name||"Thành viên")}
-      <small>${esc(d.data().email||d.id)}</small>
-     </span>
-     <button class="danger" onclick="revokePrivate('${d.id}')">THU HỒI</button>
-    </div>
-   `)
-   .join("")||"<p class='muted'>Chưa có thành viên nào.</p>";
-
- }catch(e){
-  toast(errorText(e));
- }
+function renderMatches(){
+ $("matchCount").textContent=matches.length;
+ $("matchList").innerHTML=matches.map(m=>
+ `<div class="msg"><b>${esc(m.title)}</b><p>${esc(m.date||"Chưa có thời gian")}</p><small>Mã trận: ${esc(m.id)}</small></div>`
+ ).join("")||"Chưa có lịch thi đấu.";
+}
+function renderBoard(){
+ const scores={};
+ matches.forEach(m=>(m.results||[]).forEach(r=>{
+  const pts=(r.place===1?12:r.place===2?9:r.place===3?8:r.place===4?7:r.place===5?6:r.place===6?5:r.place===7?4:r.place===8?3:r.place===9?2:r.place===10?1:0)+(Number(r.kills)||0);
+  scores[r.team]=(scores[r.team]||{kills:0,points:0});
+  scores[r.team].kills+=Number(r.kills)||0;scores[r.team].points+=pts;
+ }));
+ const list=Object.entries(scores).sort((a,b)=>b[1].points-a[1].points);
+ $("boardBody").innerHTML=list.map(([name,s],i)=>
+ `<tr><td>${i+1}</td><td>${esc(name)}</td><td>${s.kills}</td><td>${s.points}</td></tr>`
+ ).join("")||'<tr><td colspan="4">Chưa có kết quả.</td></tr>';
 }
 
-window.revokePrivate=async uid=>{
-
- if(!isAdmin)return;
-
- if(!confirm("Thu hồi quyền VT PRIVATE của tài khoản này?"))return;
-
- try{
-
-  await deleteDoc(doc(db,"privateMembers",uid));
-
-  toast("Đã thu hồi quyền.");
-  loadPrivateMembers();
-
- }catch(e){
-  toast(errorText(e));
- }
-};
-
-
-/* ADMIN */
-async function loadAdmin(){
-
- if(!isAdmin)return;
-
- try{
-
-  const [regs,ts,us,ks]=await Promise.all([
-
-   getDocs(query(
-    collection(db,"registrations"),
-    where("status","==","pending")
-   )),
-
-   getDocs(collection(db,"teams")),
-   getDocs(collection(db,"users")),
-   getDocs(collection(db,"kickedUsers"))
-  ]);
-
-  $("pendingList").innerHTML=regs.docs.map(d=>{
-
-   const x=d.data();
-
-   return `
-    <div class="stat">
-     <b>${esc(x.teamName)}</b>
-     <p>Đội trưởng: ${esc(x.captain)} • ${esc(x.email)}</p>
-     <p>${esc((x.players||[]).join(", "))}</p>
-     ${x.logo?`<img class="teamlogo" src="${esc(x.logo)}">`:""}
-     <div class="row">
-      <button onclick="approveRegistration('${d.id}')">DUYỆT</button>
-      <button class="danger" onclick="rejectRegistration('${d.id}')">TỪ CHỐI</button>
-     </div>
-    </div>
-   `;
-
-  }).join("")||"Không có đơn chờ duyệt.";
-
-  $("adminTeams").innerHTML=ts.docs.map(d=>`
-   <div class="member">
-    <span>${esc(d.data().name)}</span>
-    <button class="danger" onclick="removeTeam('${d.id}')">XÓA ĐỘI</button>
-   </div>
-  `).join("");
-
-  allUsers=us.docs.map(d=>({
-   uid:d.id,
-   ...d.data(),
-   kicked:ks.docs.some(k=>k.id===d.id&&k.data().kicked)
-  }));
-
-  renderAccounts();
-  renderAdminMatches();
-
- }catch(e){
-  toast("Admin: "+errorText(e));
- }
-}
-
-
-/* DUYỆT ĐƠN */
-window.approveRegistration=async id=>{
-
- if(!isAdmin)return;
-
- try{
-
-  const r=await getDoc(doc(db,"registrations",id));
-
-  if(!r.exists())return;
-
-  const x=r.data();
-
-  await addDoc(collection(db,"teams"),{
-   name:x.teamName,
-   captain:x.captain,
-   players:x.players,
-   logo:x.logo||"",
-   userId:x.userId,
-   status:"approved",
-   createdAt:serverTimestamp()
-  });
-
-  await updateDoc(doc(db,"registrations",id),{
-   status:"approved"
-  });
-
-  toast("Đã duyệt đội.");
-  loadAdmin();
-
- }catch(e){
-  toast(errorText(e));
- }
-};
-
-
-window.rejectRegistration=async id=>{
-
- if(!isAdmin)return;
-
- try{
-
-  await updateDoc(doc(db,"registrations",id),{
-   status:"rejected"
-  });
-
-  toast("Đã từ chối.");
-  loadAdmin();
-
- }catch(e){
-  toast(errorText(e));
- }
-};
-
-
-window.removeTeam=async id=>{
-
- if(!isAdmin)return;
-
- if(!confirm("Xóa đội này?"))return;
-
- try{
-
-  await deleteDoc(doc(db,"teams",id));
-
-  toast("Đã xóa đội.");
-  loadAdmin();
-
- }catch(e){
-  toast(errorText(e));
- }
-};
-
-
-/* TẠO TRẬN */
 window.createMatch=async()=>{
-
- if(!isAdmin)return;
-
- const title=$("matchTitle").value.trim();
- const date=$("matchDate").value;
-
- if(!title)return toast("Nhập tên trận.");
-
+ if(!isStaff())return toast("Không có quyền.");
+ const title=$("matchTitle").value.trim(),date=$("matchDate").value;
+ if(!title||!date)return toast("Nhập tên trận và thời gian.");
  try{
-
-  await addDoc(collection(db,"matches"),{
-   title,
-   date,
-   results:[],
-   createdAt:serverTimestamp()
-  });
-
-  $("matchTitle").value="";
+  await addDoc(collection(db,"matches"),{title,date,results:[],createdAt:serverTimestamp()});
+  $("matchTitle").value=$("matchDate").value="";
   toast("Đã tạo trận.");
-
- }catch(e){
-  toast(errorText(e));
- }
+ }catch(e){toast(errorText(e))}
 };
-
-
-/* HIỂN THỊ KẾT QUẢ ADMIN */
-function renderAdminMatches(){
-
- if(!isAdmin)return;
-
- $("adminMatches").innerHTML=matches.map(m=>`
-
-  <div class="stat">
-   <b>${esc(m.title)}</b>
-   <p class="small">${esc(m.date||"")}</p>
-
-   <div class="row">
-
-    <select id="team-${m.id}">
-     ${teams
-      .filter(t=>t.status==="approved")
-      .map(t=>`
-       <option value="${t.id}">${esc(t.name)}</option>
-      `).join("")
-     }
-    </select>
-
-    <input id="place-${m.id}" type="number" min="1" max="12" placeholder="Top">
-    <input id="kills-${m.id}" type="number" min="0" placeholder="Kill">
-
-   </div>
-
-   <button onclick="saveResult('${m.id}')">LƯU KẾT QUẢ</button>
-
-   <button class="danger" onclick="deleteMatch('${m.id}')">XÓA TRẬN</button>
-
-   <p class="small">
-    ${(m.results||[]).map(r=>{
-     const t=teams.find(x=>x.id===r.teamId);
-     return esc(t?.name||"Đội")+" • Top "+r.place+" • "+r.kills+" kill";
-    }).join("<br>")}
-   </p>
-  </div>
-
- `).join("")||"Chưa có trận.";
-}
-
-
-/* LƯU KẾT QUẢ */
-window.saveResult=async id=>{
-
- if(!isAdmin)return;
-
- const teamId=$("team-"+id)?.value;
- const place=Number($("place-"+id)?.value);
- const kills=Number($("kills-"+id)?.value);
-
- if(
-  !teamId||
-  place<1||
-  place>12||
-  !Number.isInteger(place)||
-  kills<0||
-  !Number.isInteger(kills)
- ){
-  return toast("Nhập Top từ 1–12 và Kill hợp lệ.");
- }
-
+window.saveResult=async()=>{
+ if(!isStaff())return toast("Không có quyền.");
+ const id=$("resultMatch").value.trim(),team=$("resultTeam").value.trim();
+ const place=Number($("resultPlace").value),kills=Number($("resultKills").value);
+ if(!id||!team||place<1||place>12||kills<0)return toast("Kiểm tra thông tin kết quả.");
  try{
-
-  const r=await getDoc(doc(db,"matches",id));
-
-  if(!r.exists())return;
-
-  const results=(r.data().results||[])
-   .filter(x=>x.teamId!==teamId);
-
-  results.push({teamId,place,kills});
-
-  await updateDoc(doc(db,"matches",id),{results});
-
+  const d=doc(db,"matches",id),s=await getDoc(d);
+  if(!s.exists())return toast("Không tìm thấy trận.");
+  const results=s.data().results||[];
+  const idx=results.findIndex(x=>x.team===team);
+  const item={team,place,kills};
+  if(idx>=0)results[idx]=item;else results.push(item);
+  await updateDoc(d,{results});
   toast("Đã lưu kết quả.");
-
- }catch(e){
-  toast(errorText(e));
- }
+ }catch(e){toast(errorText(e))}
 };
 
-
-/* XÓA TRẬN */
-window.deleteMatch=async id=>{
-
- if(!isAdmin)return;
-
- if(!confirm("Xóa trận và kết quả của trận này?"))return;
-
- try{
-
-  await deleteDoc(doc(db,"matches",id));
-
-  toast("Đã xóa trận.");
-
- }catch(e){
-  toast(errorText(e));
- }
-};
-
-
-/* QUẢN LÝ TÀI KHOẢN */
-function renderAccounts(){
-
- if(!isAdmin)return;
-
- const term=($("accountSearch").value||"").toLowerCase();
-
- $("accountList").innerHTML=allUsers
-  .filter(u=>
-   (u.name||"").toLowerCase().includes(term)||
-   (u.email||"").toLowerCase().includes(term)
-  )
-  .map(u=>`
-   <div class="member">
-    <span>
-     ${esc(u.name||"Thành viên")}
-     <small>${esc(u.email||"")}</small>
-    </span>
-
-    ${
-     u.kicked?
-     `<button onclick="setKick('${u.uid}',false)">MỞ KHÓA</button>`:
-     `<button class="danger" onclick="setKick('${u.uid}',true)">KICK CHAT</button>`
-    }
-   </div>
-  `)
-  .join("")||"Không tìm thấy tài khoản.";
+async function loadAdmin(){
+ const regs=await getDocs(query(collection(db,"registrations"),where("status","==","pending")));
+ $("pendingTeams").innerHTML=regs.docs.map(d=>{
+  const x=d.data();
+  return `<div class="msg"><b>${esc(x.teamName)}</b><p>Đội trưởng: ${esc(x.captain)}</p><p>${(x.players||[]).map(esc).join("<br>")}</p>${x.logo?`<img src="${esc(x.logo)}" width="65">`:""}<button onclick="approveTeam('${d.id}')">DUYỆT</button> <button class="secondary" onclick="rejectTeam('${d.id}')">TỪ CHỐI</button></div>`;
+ }).join("")||"Không có đơn chờ duyệt.";
+ const users=await getDocs(collection(db,"users"));
+ $("usersList").innerHTML=users.docs.map(d=>{
+  const x=d.data();
+  return `<div class="msg">${esc(x.name||x.email)} — ${esc(x.role||"member")}</div>`;
+ }).join("");
 }
-
-window.filterAccounts=renderAccounts;
-
-window.setKick=async(uid,on)=>{
-
- if(!isAdmin)return;
-
- if(uid===ADMIN_UID){
-  return toast("Không thể khóa tài khoản Admin.");
- }
-
+window.approveTeam=async id=>{
+ if(!isStaff())return;
  try{
-
-  if(on){
-
-   await setDoc(doc(db,"kickedUsers",uid),{
-    kicked:true,
-    by:user.uid,
-    at:serverTimestamp()
-   });
-
-  }else{
-
-   await deleteDoc(doc(db,"kickedUsers",uid));
-  }
-
-  toast(on?"Đã khóa chat tài khoản.":"Đã mở khóa tài khoản.");
-
-  loadAdmin();
-
- }catch(e){
-  toast(errorText(e));
- }
+  const s=await getDoc(doc(db,"registrations",id));if(!s.exists())return;
+  const x=s.data();
+  await addDoc(collection(db,"teams"),{...x,status:"approved",createdAt:serverTimestamp()});
+  await updateDoc(doc(db,"registrations",id),{status:"approved"});
+  toast("Đã duyệt đội.");loadAdmin();
+ }catch(e){toast(errorText(e))}
 };
-
+window.rejectTeam=async id=>{
+ if(!isStaff())return;
+ try{await updateDoc(doc(db,"registrations",id),{status:"rejected"});loadAdmin()}
+ catch(e){toast(errorText(e))}
+};
 </script>
 </body>
 </html>
