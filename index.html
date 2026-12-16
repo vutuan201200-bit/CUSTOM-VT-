@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -360,8 +359,9 @@ import {
  collection,query,orderBy,onSnapshot,getDocs,where,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+/* FIREBASE CONFIG - API KEY ĐÃ CẬP NHẬT */
 const firebaseConfig={
- apiKey:"AIzaSyCSHKkNaZHFxIqhwftdu9mNlc0zV0suo4",
+ apiKey:"AIzaSyCSHKkNaZHFxIqhwHftdu9mNlc0zV0suo4",
  authDomain:"custom-vt-3e972.firebaseapp.com",
  projectId:"custom-vt-3e972",
  storageBucket:"custom-vt-3e972.firebasestorage.app",
@@ -397,6 +397,7 @@ function toast(t){
 }
 function errorText(e){
  const m=e?.message||String(e);
+ if(m.includes("api-key-not-valid"))return "API Key Firebase không hợp lệ. Hãy kiểm tra lại Firebase Config.";
  if(m.includes("permission-denied"))return "Firebase chưa cấp quyền thao tác. Hãy kiểm tra Firestore Rules.";
  if(m.includes("email-already-in-use"))return "Email này đã được đăng ký.";
  if(m.includes("weak-password"))return "Mật khẩu cần ít nhất 6 ký tự.";
@@ -545,7 +546,6 @@ function getChampionStatuses(){
     status.reachedAt=match.id;
     status.reachedIndex=index;
    }
-   /* Booyah chỉ được tính nếu nằm ở trận có thứ tự SAU trận đạt mốc */
    if(status.reached&&index>status.reachedIndex&&Number(score.placement)===1&&!status.champion){
     status.champion=true;
     status.championAt=match.id;
@@ -689,7 +689,7 @@ async function compressTeamLogo(file){
  });
 }
 
-/* DỮ LIỆU TUYỂN THỦ: HỖ TRỢ CẢ DỮ LIỆU CŨ VÀ MỚI */
+/* DỮ LIỆU TUYỂN THỦ */
 function parsePlayers(value){
  if(Array.isArray(value)){
   return value.map((p,i)=>{
@@ -1193,4 +1193,4 @@ window.kickUser=async uid=>{
 };
 </script>
 </body>
-</html>
+ </html>
