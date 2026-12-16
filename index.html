@@ -185,6 +185,28 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .board-total{color:#d8aaff!important;font-size:18px;text-shadow:0 0 8px #9d4dff}
 .board-footer{text-align:center;padding:17px 5px 5px;color:#bd91f5;font-size:13px;font-weight:bold;letter-spacing:3px}
 .board-empty{text-align:center;padding:25px;color:#b99bdc}
+
+/* CHAMPION RUSH */
+.champion-setting{
+ background:linear-gradient(135deg,#211333,#100a1b);
+ border:1px solid #7950a7;border-radius:12px;padding:14px;margin:12px 0
+}
+.champion-setting h3{color:#e0caff;margin-top:0}
+.champion-help{font-size:12px;color:#b5a1ce;line-height:1.6}
+.champion-crown{
+ display:inline-flex;align-items:center;justify-content:center;
+ margin-left:5px;font-size:19px;vertical-align:middle;
+ filter:drop-shadow(0 0 5px #ffffff55)
+}
+.champion-silver{color:#e4e5f0}
+.champion-gold{color:#ffd45d;filter:drop-shadow(0 0 7px #ffd45d99)}
+.champion-label{
+ display:inline-block;margin-left:5px;padding:3px 6px;
+ border-radius:5px;font-size:9px;letter-spacing:.5px;
+ vertical-align:middle;background:#44404e;color:#f1efff
+}
+.champion-label.gold{background:#624b13;color:#ffe08a}
+.board-table td .team-name-cell{min-width:130px}
 @media(max-width:600px){
  header{padding:10px}.brand h1{font-size:18px}
  main{padding:8px}.panel{padding:12px}
@@ -261,6 +283,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
  <div class="panel">
   <div class="row"><h2>BXH TỔNG CUSTOM VT</h2><button onclick="exportBoard()">TẢI BXH PNG</button></div>
   <p class="small">BẢNG XẾP HẠNG TẤT CẢ ĐỘI • CẬP NHẬT TỰ ĐỘNG</p>
+  <p class="small">CHAMPION RUSH: ĐẠT MỐC ĐIỂM NHẬN VƯƠNG MIỆN BẠC • BOOYAH NHẬN VƯƠNG MIỆN VÀNG</p>
   <div id="boardCapture">
    <div class="board-banner">
     <div class="board-brand">CUSTOM VT ESPORTS</div>
@@ -395,6 +418,28 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
   <h2>ADMIN CONTROL CENTER</h2>
   <div id="adminDenied">Bạn không có quyền truy cập.</div>
   <div id="adminContent" class="hidden">
+
+   <!-- CHAMPION RUSH SETTINGS -->
+   <div class="champion-setting">
+    <h3>👑 CHAMPION RUSH</h3>
+    <p class="champion-help">
+     Chọn mốc điểm để kích hoạt vương miện. Đội đạt mốc sẽ có vương miện bạc.
+     Nếu đội đạt mốc và có Booyah ở trận đó hoặc trận tiếp theo thì nhận vương miện vàng.
+    </p>
+    <label for="championTarget"><b>MỐC ĐIỂM CHAMPION</b></label>
+    <select id="championTarget">
+     <option value="50">50 ĐIỂM</option>
+     <option value="60">60 ĐIỂM</option>
+     <option value="70">70 ĐIỂM</option>
+     <option value="80">80 ĐIỂM</option>
+     <option value="90">90 ĐIỂM</option>
+     <option value="100">100 ĐIỂM</option>
+    </select>
+    <button id="saveChampionButton" onclick="saveChampionTarget()">LƯU MỐC CHAMPION</button>
+    <p id="championSettingStatus" class="small">Đang tải cài đặt...</p>
+   </div>
+
+   <hr>
    <h3>ĐƠN ĐĂNG KÝ CHỜ DUYỆT</h3><div id="pendingList"></div>
    <hr><h3>QUẢN LÝ ĐỘI</h3><div id="adminTeams"></div>
    <hr><h3>TẠO LỊCH THI ĐẤU</h3>
@@ -450,6 +495,9 @@ let users=[],publicUsers=[],teams=[],registrations=[],matches=[];
 let privateIds=[],mentionTargets={community:[],news:[],private:[]};
 let unsubscribers=[],chatUnsubs={},privateAllowed=false,roomInfo={};
 let boardRows=[],loadingUser=false;
+
+/* CHAMPION RUSH STATE */
+let championTarget=50;
 
 const $=id=>document.getElementById(id);
 const isAdmin=()=>!!currentUser&&currentUser.uid===ADMIN_UID;
@@ -539,6 +587,116 @@ function listenQuery(q,callback){
  unsubscribers.push(unsub);return unsub;
 }
 
+/* CHAMPION RUSH SETTINGS */
+function listenChampionSetting(){
+ const ref=doc(db,"settings","championRush");
+ const unsub=onSnapshot(ref,snap=>{
+  if(snap.exists()){
+   const value=Number(snap.data().target);
+   championTarget=[50,60,70,80,90,100].includes(value)?value:50;
+  }else{
+   championTarget=50;
+  }
+
+  const select=$("championTarget");
+  if(select)select.value=String(championTarget);
+
+  const status=$("championSettingStatus");
+  if(status)status.textContent="Mốc Champion Rush hiện tại: "+championTarget+" điểm.";
+
+  renderBoard();
+ },e=>{
+  console.error(e);
+  const status=$("championSettingStatus");
+  if(status)status.textContent="Không tải được cài đặt Champion Rush.";
+ });
+ unsubscribers.push(unsub);
+}
+
+window.saveChampionTarget=async()=>{
+ if(!isAdmin())return toast("Chỉ Admin được thay đổi mốc Champion Rush.");
+
+ const target=Number($("championTarget").value);
+ if(![50,60,70,80,90,100].includes(target)){
+  return toast("Mốc điểm không hợp lệ.");
+ }
+
+ const button=$("saveChampionButton");
+ button.disabled=true;
+ button.textContent="ĐANG LƯU...";
+
+ try{
+  await setDoc(doc(db,"settings","championRush"),{
+   target,
+   updatedAt:serverTimestamp(),
+   updatedBy:currentUser.uid
+  },{merge:true});
+
+  championTarget=target;
+  renderBoard();
+  toast("Đã lưu mốc Champion Rush: "+target+" điểm.");
+ }catch(e){
+  toast(errorText(e));
+ }finally{
+  button.disabled=false;
+  button.textContent="LƯU MỐC CHAMPION";
+ }
+};
+
+/* TÍNH TRẠNG THÁI CHAMPION THEO LỊCH SỬ TRẬN */
+function getChampionStatuses(){
+ const statuses={};
+
+ const orderedMatches=matches.slice().sort((a,b)=>{
+  const da=new Date(a.date||0).getTime()||0;
+  const db=new Date(b.date||0).getTime()||0;
+  return da-db;
+ });
+
+ orderedMatches.forEach(match=>{
+  const scores=Array.isArray(match.scores)?match.scores:[];
+  scores.forEach(score=>{
+   const name=String(score.teamName||"").trim();
+   if(!name)return;
+
+   const key=name.toLowerCase();
+   if(!statuses[key]){
+    statuses[key]={
+     total:0,
+     reached:false,
+     champion:false,
+     reachedAt:null,
+     championAt:null
+    };
+   }
+
+   const status=statuses[key];
+   const points=Number(score.points)||0;
+   const placement=Number(score.placement)||0;
+
+   status.total+=points;
+
+   /* Đội đạt mốc lần đầu */
+   if(!status.reached&&status.total>=championTarget){
+    status.reached=true;
+    status.reachedAt=match.id;
+   }
+
+   /*
+    * Chỉ tính Booyah nếu đội đã đạt mốc.
+    * Booyah ở trận đạt mốc hoặc trận sau đều được tính.
+    * Booyah trước khi đạt mốc không được tính.
+    */
+   if(status.reached&&placement===1&&!status.champion){
+    status.champion=true;
+    status.championAt=match.id;
+   }
+  });
+ });
+
+ return statuses;
+}
+
 async function loadProfile(user){
  const userRef=doc(db,"users",user.uid);
  let snap=await getDoc(userRef);
@@ -579,14 +737,19 @@ async function startApp(user){
    teams=data;renderTeams();renderBoard();renderTeamManagement();
    $("statTeams").textContent=data.filter(t=>t.status==="approved"||!t.status).length;
   });
+
   listen("matches",data=>{
    matches=data;renderMatches();renderBoard();
    $("statMatches").textContent=data.length;
   });
+
   listen("publicProfiles",data=>{
    publicUsers=data.map(u=>({...u,uid:u.uid||u.id}));
    renderPrivateCandidates();
   });
+
+  /* Đồng bộ cài đặt Champion Rush cho tất cả tài khoản */
+  listenChampionSetting();
 
   if(isAdmin()){
    listen("users",data=>{
@@ -892,7 +1055,7 @@ window.scoreMatch=async id=>{
  }catch(e){toast(errorText(e))}
 };
 
-/* LEADERBOARD - ALL TEAMS */
+/* LEADERBOARD - ALL TEAMS + CHAMPION RUSH */
 function renderBoard(){
  const totals={};
  teams.filter(t=>t.status==="approved"||!t.status).forEach(t=>{
@@ -915,14 +1078,25 @@ function renderBoard(){
   b.points-a.points||b.kills-a.kills||b.booyah-a.booyah
  );
 
+ const championStatuses=getChampionStatuses();
+
  $("boardBody").innerHTML=boardRows.map((r,i)=>{
   const t=teams.find(x=>String(x.teamName||x.name||"").trim().toLowerCase()===r.teamName.toLowerCase());
   const cls=i===0?"board-top1":i===1?"board-top2":i===2?"board-top3":"";
   const rank=i===0?"👑 1":i===1?"🥈 2":i===2?"🥉 3":i+1;
+
+  const status=championStatuses[r.teamName.toLowerCase()];
+  let championIcon="";
+  if(status?.champion){
+   championIcon=`<span class="champion-crown champion-gold" title="CHAMPION RUSH - Đạt mốc ${championTarget} điểm và có Booyah">👑</span><span class="champion-label gold">CHAMPION</span>`;
+  }else if(status?.reached){
+   championIcon=`<span class="champion-crown champion-silver" title="Đã đạt mốc ${championTarget} điểm">♛</span><span class="champion-label">RUSH</span>`;
+  }
+
   return `<tr class="${cls}">
    <td class="board-rank">${rank}</td>
    <td>${t?.logo?`<img class="teamlogo" src="${esc(t.logo)}" alt="Logo">`:"—"}</td>
-   <td><b>${esc(r.teamName)}</b></td>
+   <td><div class="team-name-cell"><b>${esc(r.teamName)}</b>${championIcon}</div></td>
    <td>${r.matches}</td><td>${r.booyah}</td><td>${r.kills}</td>
    <td class="board-total">${r.points}</td>
   </tr>`;
@@ -1296,4 +1470,4 @@ window.kickUser=async uid=>{
 };
 </script>
 </body>
-                             </html>
+ </html>
